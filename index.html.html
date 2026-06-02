@@ -1,0 +1,2873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Lubricación de Rodamientos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0a0b0d;--bg2:#111318;--bg3:#181c22;--bg4:#1f242d;--bg5:#252b36;
+  --border:#252c38;--border2:#2e3748;
+  --accent:#e8a428;--accent2:#f5c35a;--accent3:#fad980;
+  --accent-dim:rgba(232,164,40,.13);--accent-dim2:rgba(232,164,40,.06);
+  --blue:#4a9eff;--blue-dim:rgba(74,158,255,.1);
+  --green:#3ecf8e;--green-dim:rgba(62,207,142,.1);
+  --red:#f56565;--red-dim:rgba(245,101,101,.1);
+  --yellow:#fbbf24;--yellow-dim:rgba(251,191,36,.1);
+  --purple:#a78bfa;--purple-dim:rgba(167,139,250,.12);
+  --text:#dde1e8;--text2:#8b95a5;--text3:#4e5a6a;
+  --mono:'DM Mono',monospace;--display:'Syne',sans-serif;--body:'Inter',sans-serif;
+  --r:12px;--r2:7px;--r3:4px;
+  --sidebar:228px;
+  --shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.25);
+  --shadow-lg:0 4px 20px rgba(0,0,0,.5),0 1px 4px rgba(0,0,0,.3);
+}
+
+/* ─── ALERTA VENCIMIENTO ─── */
+.alerta-box{padding:13px 16px 11px;border-bottom:1px solid var(--border);background:var(--bg3);}
+.alerta-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px;flex-wrap:wrap;}
+.alerta-label{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);}
+.alerta-dias{font-family:var(--mono);font-size:13px;font-weight:600;}
+.alerta-dias.ok{color:var(--green);}
+.alerta-dias.warn{color:var(--yellow);}
+.alerta-dias.danger{color:var(--red);}
+.alerta-dias.vencido{color:var(--red);}
+.progress-track{height:6px;background:var(--bg4);border-radius:10px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:10px;transition:width .7s cubic-bezier(.4,0,.2,1);}
+.progress-fill.ok{background:linear-gradient(90deg,var(--green),#5cf5b0);}
+.progress-fill.warn{background:linear-gradient(90deg,var(--yellow),#fde68a);}
+.progress-fill.danger{background:linear-gradient(90deg,var(--red),#fc8181);}
+.progress-fill.vencido{background:var(--red);width:100%!important;}
+
+/* ─── LUBRICACION EVENTS ─── */
+.lub-event{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px;}
+.lub-event:last-child{border-bottom:none;}
+.lub-event-icon{width:22px;height:22px;border-radius:50%;background:rgba(74,158,255,.12);border:1px solid rgba(74,158,255,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.lub-event-icon svg{width:11px;height:11px;stroke:var(--blue);}
+.lub-event-date{font-family:var(--mono);font-size:11px;color:var(--text3);width:90px;flex-shrink:0;}
+.lub-event-obs{flex:1;color:var(--text2);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+
+/* ─── PDF EXPORT BTN ─── */
+.btn-pdf{background:rgba(167,139,250,.12);color:var(--purple);border:1px solid rgba(167,139,250,.25);font-size:12px;padding:8px 14px;}
+.btn-pdf:hover{background:rgba(167,139,250,.2);}
+
+/* ─── PRINT ─── */
+@media print{
+  body{background:#fff!important;color:#111!important;font-size:11pt;}
+  .shell{display:block!important;height:auto!important;overflow:visible!important;}
+  .sidebar,.topbar,.overlay,.btn,.madd,.mh,#pdf-btn-area,.ctrl-stats,.filter-row{display:none!important;}
+  .main{height:auto!important;overflow:visible!important;}
+  .page{display:block!important;padding:0!important;max-width:100%!important;}
+  .ph-title{color:#111!important;-webkit-text-fill-color:#111!important;font-size:16pt!important;}
+  .ph-desc{color:#555!important;}
+  .rc{border:1pt solid #ccc!important;margin-bottom:14pt!important;break-inside:avoid;box-shadow:none!important;background:#fff!important;}
+  .rc-head{background:#f5f5f5!important;padding:10pt 12pt!important;}
+  .rc-title{color:#111!important;font-size:12pt!important;}
+  .rc-sub{color:#444!important;font-family:monospace!important;font-size:9pt!important;}
+  .rc-meta{color:#666!important;font-family:monospace!important;font-size:8pt!important;}
+  .rc-badge,.rc-jr{color:#333!important;}
+  .chevron{display:none!important;}
+  .rc-body{display:block!important;}
+  .calc-strip{display:grid!important;background:#fafafa!important;border-bottom:1pt solid #ddd!important;}
+  .cs-cell{border-right:0.5pt solid #ddd!important;padding:7pt 10pt!important;}
+  .cs-l{color:#666!important;font-size:7pt!important;}
+  .cs-v{color:#333!important;font-size:10pt!important;}
+  .cs-v.ac{color:#b37a00!important;}
+  .alerta-box{background:#fafafa!important;border-bottom:1pt solid #ddd!important;padding:8pt 12pt!important;}
+  .alerta-label{color:#666!important;}
+  .alerta-dias.ok{color:#166534!important;}
+  .alerta-dias.warn{color:#92400e!important;}
+  .alerta-dias.danger,.alerta-dias.vencido{color:#991b1b!important;}
+  .progress-track{background:#e5e7eb!important;}
+  .progress-fill.ok{background:#16a34a!important;}
+  .progress-fill.warn{background:#d97706!important;}
+  .progress-fill.danger,.progress-fill.vencido{background:#dc2626!important;}
+  .chart-c{height:130pt!important;}
+  .meas-list{padding:8pt 12pt!important;}
+  .mi{border-bottom:0.5pt solid #eee!important;}
+  .mi-date{color:#666!important;font-family:monospace!important;font-size:9pt!important;}
+  .mi-jr{font-family:monospace!important;font-size:10pt!important;}
+  .jr-ok{color:#166534!important;}.jr-warn{color:#92400e!important;}.jr-danger{color:#991b1b!important;}
+  .mi-obs{color:#444!important;white-space:normal!important;}
+  .jr-dot{border:0.5pt solid #ccc!important;}
+  .lub-event{border-bottom:0.5pt solid #eee!important;}
+  .lub-event-date{color:#666!important;font-family:monospace!important;font-size:9pt!important;}
+  .lub-event-obs{color:#444!important;}
+  .lub-event-icon{background:#e8f0fe!important;border-color:#c7d7f5!important;}
+  .lub-event-icon svg{stroke:#2563eb!important;}
+  .no-rec{color:#666!important;}
+  .print-header{display:block!important;padding:0 0 10pt;border-bottom:1pt solid #ccc;margin-bottom:14pt;}
+}
+
+/* ─── CARD SUB-TABS ─── */
+.card-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg3);}
+.card-tab{flex:1;padding:10px 12px;font-size:11.5px;font-weight:600;font-family:var(--body);
+  color:var(--text3);cursor:pointer;border:none;background:transparent;
+  border-bottom:2px solid transparent;transition:all .16s;text-align:center;letter-spacing:.01em;}
+.card-tab:hover{color:var(--text2);background:var(--bg4);}
+.card-tab.active{color:var(--accent2);border-bottom-color:var(--accent);background:var(--accent-dim2);}
+.card-tab-panel{display:none;}
+.card-tab-panel.active{display:block;}
+
+/* ─── GREASE MODULE ─── */
+.grease-inputs{padding:16px 18px;border-bottom:1px solid var(--border);background:var(--bg2);}
+.grease-context{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.12em;
+  text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.grease-context::after{content:'';flex:1;height:1px;background:var(--border);}
+.grease-context-pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+.gp{font-family:var(--mono);font-size:9.5px;padding:3px 8px;border-radius:12px;border:1px solid var(--border2);color:var(--text3);background:var(--bg3);}
+.grease-rank{padding:16px 18px;}
+.gr-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);
+  margin-bottom:10px;overflow:hidden;transition:border-color .15s;}
+.gr-item:hover{border-color:var(--border2);}
+.gr-item.rank-1{border-color:rgba(232,164,40,.35);background:rgba(232,164,40,.04);}
+.gr-item.rank-2{border-color:rgba(74,158,255,.2);}
+.gr-item.rank-3{border-color:rgba(62,207,142,.15);}
+.gr-header{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border);}
+.gr-rank-badge{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:12px;font-weight:700;flex-shrink:0;}
+.rank-1 .gr-rank-badge{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0a0b0d;}
+.rank-2 .gr-rank-badge{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(74,158,255,.3);}
+.rank-3 .gr-rank-badge{background:var(--green-dim);color:var(--green);border:1px solid rgba(62,207,142,.3);}
+.gr-name{flex:1;min-width:0;}
+.gr-family{font-size:12.5px;font-weight:700;color:var(--text);letter-spacing:-.01em;}
+.gr-spec{font-family:var(--mono);font-size:9.5px;color:var(--text3);margin-top:2px;}
+.gr-score-wrap{flex-shrink:0;text-align:right;}
+.gr-score{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--accent2);line-height:1;}
+.gr-score-label{font-family:var(--mono);font-size:9px;color:var(--text3);}
+.gr-score-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-top:4px;width:70px;}
+.gr-score-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.gr-body{padding:12px 14px;display:flex;flex-direction:column;gap:8px;}
+.gr-section-title{font-family:var(--mono);font-size:8.5px;color:var(--text3);text-transform:uppercase;
+  letter-spacing:.1em;margin-bottom:3px;}
+.gr-justif{font-size:11.5px;color:var(--text2);line-height:1.65;}
+.gr-brands{display:flex;flex-wrap:wrap;gap:5px;}
+.gr-brand{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:12px;
+  background:var(--bg4);border:1px solid var(--border2);color:var(--text2);}
+.gr-alerts{display:flex;flex-direction:column;gap:5px;}
+.gr-alert{font-size:11px;padding:6px 10px;border-radius:var(--r2);border-left:3px solid;line-height:1.5;}
+.gr-alert.warn{background:rgba(251,191,36,.08);border-color:var(--yellow);color:var(--yellow);}
+.gr-alert.danger{background:rgba(245,101,101,.08);border-color:var(--red);color:var(--red);}
+.gr-alert.info{background:var(--blue-dim);border-color:var(--blue);color:var(--blue);}
+.gr-compat{font-size:11px;padding:8px 11px;border-radius:var(--r2);
+  background:rgba(167,139,250,.07);border:1px solid rgba(167,139,250,.2);color:var(--purple);line-height:1.6;}
+.gr-empty{padding:28px;text-align:center;color:var(--text3);font-size:12.5px;}
+.btn-analyze{background:rgba(167,139,250,.12);color:var(--purple);border:1px solid rgba(167,139,250,.3);
+  width:100%;justify-content:center;padding:11px;font-size:13px;font-weight:600;border-radius:var(--r);
+  margin-top:2px;transition:all .18s;}
+.btn-analyze:hover{background:rgba(167,139,250,.2);transform:translateY(-1px);}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{background:var(--bg);color:var(--text);font-family:var(--body);-webkit-font-smoothing:antialiased;font-size:14px;}
+
+/* ─── SHELL ─── */
+.shell{display:flex;height:100vh;overflow:hidden;}
+
+/* ─── SIDEBAR ─── */
+.sidebar{
+  width:var(--sidebar);flex-shrink:0;
+  background:linear-gradient(180deg,#13161e 0%,#0f1219 100%);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;height:100vh;overflow:hidden;
+  transition:transform .28s cubic-bezier(.4,0,.2,1);
+  position:relative;
+}
+.sidebar::after{
+  content:'';position:absolute;top:0;left:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,transparent,var(--accent) 40%,var(--accent2) 60%,transparent);
+  opacity:0;transition:opacity .3s;pointer-events:none;
+}
+.sidebar-header{
+  padding:22px 18px 16px;
+  border-bottom:1px solid var(--border);
+  background:rgba(232,164,40,.03);
+}
+.logo{display:flex;align-items:center;gap:11px;}
+.logo-icon{
+  width:36px;height:36px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  box-shadow:0 2px 8px rgba(232,164,40,.3);
+}
+.logo-icon svg{width:19px;height:19px;fill:#0a0b0d;}
+.logo-title{font-family:var(--display);font-size:13.5px;font-weight:800;line-height:1.2;letter-spacing:-.01em;}
+.logo-sub{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;margin-top:2px;}
+.sidebar-nav{padding:14px 10px;flex:1;overflow-y:auto;}
+.nav-section{margin-bottom:6px;}
+.nav-label{
+  font-family:var(--mono);font-size:9px;color:var(--text3);
+  letter-spacing:.15em;text-transform:uppercase;
+  padding:0 11px;margin:0 0 5px;display:block;
+}
+.nav-item{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 11px;border-radius:var(--r2);
+  cursor:pointer;font-size:13px;color:var(--text2);
+  transition:all .18s;border:1px solid transparent;
+  margin-bottom:2px;user-select:none;position:relative;
+}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{
+  background:var(--accent-dim);color:var(--accent2);
+  border-color:rgba(232,164,40,.2);font-weight:600;
+}
+.nav-item.active::before{
+  content:'';position:absolute;left:-10px;top:50%;transform:translateY(-50%);
+  width:3px;height:18px;background:var(--accent);border-radius:0 2px 2px 0;
+}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:.8;}
+.nav-item.active svg{opacity:1;}
+.nav-badge{
+  margin-left:auto;font-family:var(--mono);font-size:10px;
+  background:var(--bg5);color:var(--text3);
+  padding:1px 7px;border-radius:10px;border:1px solid var(--border);
+}
+.nav-item.active .nav-badge{background:rgba(232,164,40,.15);color:var(--accent);border-color:rgba(232,164,40,.25);}
+.sidebar-footer{
+  padding:14px 18px;border-top:1px solid var(--border);
+  display:flex;flex-direction:column;gap:9px;
+  background:rgba(0,0,0,.15);
+}
+.footer-row{display:flex;justify-content:space-between;align-items:center;}
+.footer-label{font-size:11px;color:var(--text3);}
+.footer-val{font-family:var(--mono);font-size:16px;font-weight:500;color:var(--accent2);}
+.sync-row{display:flex;align-items:center;gap:7px;}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--text3);transition:background .3s;}
+.sync-dot.on{background:var(--green);box-shadow:0 0 6px rgba(62,207,142,.5);}
+.sync-dot.saving{background:var(--accent);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.sync-txt{font-family:var(--mono);font-size:9px;color:var(--text3);}
+
+/* ─── MOBILE TOPBAR ─── */
+.topbar{
+  display:none;align-items:center;justify-content:space-between;
+  padding:13px 16px;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:50;
+}
+.topbar-title{font-family:var(--display);font-size:15px;font-weight:700;}
+.menu-btn{
+  width:36px;height:36px;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.menu-btn svg{width:16px;height:16px;stroke:var(--text2);}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;backdrop-filter:blur(2px);}
+.overlay.open{display:block;}
+.sidebar.mobile-open{transform:translateX(0)!important;z-index:70;}
+
+/* ─── MAIN ─── */
+.main{flex:1;overflow-y:auto;height:100vh;background:var(--bg);}
+.page{display:none;padding:28px 32px;max-width:900px;margin:0 auto;}
+.page.active{display:block;}
+
+/* ─── PAGE HEADER ─── */
+.ph{margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
+.ph-left{}
+.ph-title{font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px;background:linear-gradient(135deg,var(--text),var(--text2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.ph-desc{font-size:12px;color:var(--text3);line-height:1.6;}
+
+/* ─── CARD ─── */
+.card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r);padding:18px 20px;margin-bottom:14px;
+  box-shadow:0 1px 3px rgba(0,0,0,.25);
+  transition:border-color .2s;
+}
+.card:hover{border-color:var(--border2);}
+.ct{
+  font-family:var(--mono);font-size:9px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--text3);
+  margin-bottom:14px;display:flex;align-items:center;gap:9px;
+}
+.ct::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ─── FORMS ─── */
+.field{margin-bottom:12px;}.field:last-child{margin-bottom:0;}
+label{display:block;font-size:11.5px;font-weight:500;color:var(--text2);margin-bottom:6px;letter-spacing:.02em;}
+select,input[type="number"],input[type="text"],input[type="date"]{
+  width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);
+  color:var(--text);font-family:var(--body);font-size:14px;padding:10px 13px;
+  outline:none;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none;
+}
+input[type="date"]{color-scheme:dark;}
+select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim);}
+select option{background:#181c22;}
+.sel-wrap{position:relative;}
+.sel-wrap::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none;font-size:11px;}
+.sel-wrap select{padding-right:32px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;}
+
+/* ─── TOGGLES ─── */
+.tg{display:flex;gap:6px;flex-wrap:wrap;}
+.tb{
+  flex:1;min-width:90px;padding:9px 11px;
+  border:1px solid var(--border2);border-radius:var(--r2);
+  cursor:pointer;font-size:12px;text-align:center;
+  background:var(--bg3);color:var(--text2);
+  transition:all .16s;line-height:1.4;user-select:none;
+}
+.tb:hover{border-color:var(--accent);color:var(--text);background:var(--bg4);}
+.tb.active{
+  background:var(--accent-dim);border-color:rgba(232,164,40,.45);
+  color:var(--accent2);font-weight:600;
+  box-shadow:0 0 0 1px rgba(232,164,40,.15);
+}
+.tv{font-family:var(--mono);font-size:10px;color:var(--text3);display:block;margin-top:2px;}
+.tb.active .tv{color:var(--accent);}
+
+/* ─── PILLS ─── */
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.pill{font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:20px;font-weight:500;}
+.p-blue{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(74,158,255,.2);}
+.p-amber{background:var(--accent-dim2);color:var(--accent2);border:1px solid rgba(232,164,40,.2);}
+.p-green{background:var(--green-dim);color:var(--green);border:1px solid rgba(62,207,142,.2);}
+
+/* ─── RESULT ─── */
+.rp{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow);}
+.rh{
+  padding:20px 22px 16px;border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.rh::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(232,164,40,.08) 0%,transparent 50%);
+  pointer-events:none;
+}
+.rh::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2),transparent);
+}
+.rl{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;}
+.rv{font-family:var(--mono);font-size:40px;font-weight:500;color:var(--accent2);line-height:1;letter-spacing:-.02em;}
+.ru{font-family:var(--mono);font-size:14px;color:var(--text3);font-weight:300;margin-left:4px;}
+.rs{font-size:12px;color:var(--text2);margin-top:5px;}
+.rf{
+  font-family:var(--mono);font-size:10px;color:var(--text3);
+  margin-top:9px;padding:7px 11px;
+  background:var(--bg3);border-radius:var(--r2);border:1px solid var(--border);line-height:1.7;
+}
+.rf strong{color:var(--accent);}
+.rm{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));}
+.mc{padding:13px 16px;border-right:1px solid var(--border);}
+.mc:last-child{border-right:none;}
+.ml{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;}
+.mv{font-family:var(--mono);font-size:15px;font-weight:500;color:var(--text);}
+.mu{font-size:10px;color:var(--text3);margin-top:2px;}
+
+/* ─── STATUS BADGE ─── */
+.sb{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;font-weight:500;padding:3px 10px;border-radius:20px;letter-spacing:.04em;margin-top:6px;}
+.sb::before{content:'';width:6px;height:6px;border-radius:50%;}
+.s-ok{background:var(--green-dim);color:var(--green);border:1px solid rgba(62,207,142,.25);}
+.s-ok::before{background:var(--green);box-shadow:0 0 4px rgba(62,207,142,.6);}
+.s-warn{background:var(--accent-dim);color:var(--accent2);border:1px solid rgba(232,164,40,.25);}
+.s-warn::before{background:var(--accent);}
+.s-danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(245,101,101,.25);}
+.s-danger::before{background:var(--red);box-shadow:0 0 4px rgba(245,101,101,.6);}
+
+/* ─── EMPTY ─── */
+.empty{padding:32px 20px;text-align:center;color:var(--text3);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:9px;}
+.empty svg{opacity:.18;}
+
+/* ─── BUTTONS ─── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:var(--r2);font-size:13px;font-weight:500;cursor:pointer;transition:all .16s;border:1px solid transparent;font-family:var(--body);}
+.btn-primary{background:var(--accent);color:#0a0b0d;border-color:var(--accent);font-weight:600;}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 12px rgba(232,164,40,.3);}
+.btn-ghost{background:transparent;color:var(--text2);border-color:var(--border2);}
+.btn-ghost:hover{background:var(--bg3);color:var(--text);}
+.btn-danger{background:transparent;color:var(--red);border-color:transparent;font-size:11px;padding:3px 8px;border-radius:var(--r3);}
+.btn-danger:hover{background:var(--red-dim);border-color:rgba(245,101,101,.2);}
+.btn-edit{background:transparent;color:var(--blue);border-color:transparent;font-size:11px;padding:3px 8px;border-radius:var(--r3);}
+.btn-edit:hover{background:var(--blue-dim);border-color:rgba(74,158,255,.2);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-next{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0a0b0d;
+  width:100%;justify-content:center;padding:13px;font-size:14px;font-weight:700;
+  border-radius:var(--r);margin-top:4px;border:none;
+  box-shadow:0 4px 15px rgba(232,164,40,.25);
+  transition:all .2s;
+}
+.btn-next:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(232,164,40,.35);}
+.btn-save{
+  background:linear-gradient(135deg,rgba(62,207,142,.2),rgba(62,207,142,.1));
+  color:var(--green);border:1px solid rgba(62,207,142,.35);
+  width:100%;justify-content:center;padding:13px;font-size:14px;font-weight:700;
+  border-radius:var(--r);margin-top:4px;
+  box-shadow:0 2px 12px rgba(62,207,142,.1);transition:all .2s;
+}
+.btn-save:hover{background:linear-gradient(135deg,rgba(62,207,142,.3),rgba(62,207,142,.18));transform:translateY(-1px);}
+.btn-reset{background:transparent;color:var(--text3);border:1px solid var(--border);font-size:11px;padding:5px 12px;border-radius:var(--r2);}
+.btn-reset:hover{background:var(--bg3);color:var(--text2);}
+.btn-teal{background:rgba(62,207,142,.1);color:var(--green);border-color:rgba(62,207,142,.25);font-size:12px;padding:8px 12px;border-radius:var(--r2);}
+.btn-teal:hover{background:rgba(62,207,142,.18);}
+.btn-save-inline{background:rgba(74,158,255,.12);color:var(--blue);border:1px solid rgba(74,158,255,.25);font-size:11px;padding:4px 10px;border-radius:var(--r3);}
+.btn-save-inline:hover{background:rgba(74,158,255,.2);}
+.btn-cancel-inline{background:transparent;color:var(--text3);border:1px solid var(--border);font-size:11px;padding:4px 9px;border-radius:var(--r3);}
+.btn-cancel-inline:hover{background:var(--bg3);}
+
+/* ─── STEPPER ─── */
+.stepper{display:flex;align-items:center;gap:0;margin-bottom:22px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;}
+.step{display:flex;align-items:center;gap:9px;flex:1;cursor:pointer;padding:6px 8px;border-radius:var(--r2);transition:background .14s;}
+.step:hover{background:var(--bg3);}
+.step-num{
+  width:28px;height:28px;border-radius:50%;border:2px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:11px;font-weight:500;color:var(--text3);
+  flex-shrink:0;transition:all .25s;
+}
+.step-info{}
+.step-label{font-size:12px;color:var(--text3);font-weight:600;transition:color .2s;letter-spacing:-.01em;}
+.step-sublabel{font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:1px;}
+.step.done .step-num{background:var(--green-dim);border-color:rgba(62,207,142,.5);color:var(--green);}
+.step.done .step-label{color:var(--green);}
+.step.active .step-num{background:var(--accent-dim);border-color:rgba(232,164,40,.6);color:var(--accent2);box-shadow:0 0 0 3px rgba(232,164,40,.1);}
+.step.active .step-label{color:var(--accent2);}
+.step-sep{flex:1;height:1px;background:var(--border);max-width:28px;margin:0 4px;}
+
+/* ─── HINT BOX ─── */
+.hint{
+  font-size:11px;color:var(--text3);padding:10px 13px;
+  background:var(--bg3);border-radius:var(--r2);
+  border:1px solid var(--border);border-left:3px solid rgba(232,164,40,.4);
+  line-height:1.75;margin-top:9px;
+}
+.hint b{color:var(--text2);}
+.hint-title{font-family:var(--mono);font-size:9.5px;color:var(--accent2);letter-spacing:.08em;display:block;margin-bottom:5px;text-transform:uppercase;}
+
+/* ─── DIVIDER ─── */
+.divider-label{display:flex;align-items:center;gap:10px;margin:20px 0 16px;}
+.divider-label span{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;padding:3px 9px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;}
+.divider-label::before,.divider-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ─── TABLE ─── */
+.data-table{width:100%;border-collapse:collapse;}
+.data-table thead tr{border-bottom:1px solid var(--border2);}
+.data-table th{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;padding:7px 11px;text-align:left;white-space:nowrap;}
+.data-table tbody tr{border-bottom:1px solid var(--border);transition:background .12s;}
+.data-table tbody tr:last-child{border-bottom:none;}
+.data-table tbody tr:hover{background:var(--bg3);}
+.data-table td{padding:8px 11px;font-size:13px;}
+.data-table td.mono{font-family:var(--mono);font-size:11px;color:var(--text2);}
+
+/* ─── SLIDE FORM ─── */
+.slide{overflow:hidden;max-height:0;transition:max-height .3s ease;}
+.slide.open{max-height:900px;}
+.slide-inner{padding-top:15px;border-top:1px solid var(--border);margin-top:15px;}
+
+/* ─── SEARCH ─── */
+.sw{position:relative;}.sw input{padding-left:34px;}
+.si{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none;}
+
+/* ─── CONTROL STATS ─── */
+.ctrl-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:14px;}
+.cstat{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);
+  padding:14px 16px;position:relative;overflow:hidden;
+}
+.cstat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent);}
+.cstat-l{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;}
+.cstat-v{font-family:var(--mono);font-size:24px;font-weight:500;color:var(--accent2);}
+
+.filter-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;}
+.filter-row select,.filter-row input{flex:1;min-width:110px;font-size:12px;padding:8px 11px;}
+
+/* ─── REC CARD ─── */
+.rc{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);
+  margin-bottom:10px;overflow:hidden;
+  box-shadow:0 1px 3px rgba(0,0,0,.2);
+  transition:border-color .2s,box-shadow .2s;
+}
+.rc:hover{border-color:var(--border2);box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.rc-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 16px;cursor:pointer;transition:background .12s;gap:10px;
+}
+.rc-head:hover{background:var(--bg3);}
+.rc-left{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.rc-title{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.01em;}
+.rc-sub{font-size:12px;color:var(--text2);font-family:var(--mono);}
+.rc-meta{font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:2px;}
+.rc-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.rc-badge{font-family:var(--mono);font-size:10px;background:var(--bg4);border:1px solid var(--border2);color:var(--text2);padding:2px 9px;border-radius:12px;}
+.rc-jr{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--accent2);}
+.chevron{color:var(--text3);transition:transform .22s;flex-shrink:0;}
+.chevron.open{transform:rotate(180deg);}
+.rc-body{display:none;border-top:1px solid var(--border);}
+.rc-body.open{display:block;}
+
+/* ─── CALC STRIP ─── */
+.calc-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));background:var(--bg3);border-bottom:1px solid var(--border);}
+.cs-cell{padding:10px 14px;border-right:1px solid var(--border);}
+.cs-cell:last-child{border-right:none;}
+.cs-l{font-family:var(--mono);font-size:8.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;}
+.cs-v{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--text2);}
+.cs-v.ac{color:var(--accent2);}
+
+/* ─── CHART ─── */
+.chart-sec{padding:16px 18px;border-bottom:1px solid var(--border);}
+.chart-t{font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;}
+.chart-c{position:relative;height:180px;}
+
+/* ─── MEAS LIST ─── */
+.meas-list{padding:0 18px 16px;}
+.mh{display:flex;align-items:center;gap:8px;padding:10px 0 6px;border-bottom:1px solid var(--border);}
+.mh span{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;}
+.madd{display:flex;gap:8px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-end;flex-wrap:wrap;}
+.madd .field{margin:0;flex:1;min-width:100px;}
+.madd label{font-size:10.5px;}
+
+/* ─── MEAS ITEM ─── */
+.mi{
+  display:flex;align-items:center;gap:8px;padding:8px 0;
+  border-bottom:1px solid var(--border);font-size:13px;
+  transition:background .12s;
+}
+.mi:last-child{border-bottom:none;}
+.mi-date{font-family:var(--mono);font-size:11px;color:var(--text3);width:90px;flex-shrink:0;}
+.mi-jr{font-family:var(--mono);font-size:13px;font-weight:600;width:80px;flex-shrink:0;}
+/* JR color states */
+.jr-ok{color:var(--green);}
+.jr-warn{color:var(--yellow);}
+.jr-danger{color:var(--red);}
+.mi-obs{flex:1;color:var(--text2);font-size:11.5px;font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.mi-actions{display:flex;gap:3px;flex-shrink:0;}
+
+/* ─── INLINE EDIT ─── */
+.mi.editing{background:var(--bg3);border-radius:var(--r2);padding:8px;margin:2px -8px;}
+.mi-edit-form{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;width:100%;}
+.mi-edit-form .field{margin:0;flex:1;min-width:90px;}
+.mi-edit-form label{font-size:10px;}
+.mi-edit-form input{font-size:12px;padding:6px 9px;}
+.mi-edit-btns{display:flex;gap:5px;flex-shrink:0;align-items:flex-end;}
+
+/* ─── JR INDICATOR DOT ─── */
+.jr-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.jr-dot.ok{background:var(--green);}
+.jr-dot.warn{background:var(--yellow);}
+.jr-dot.danger{background:var(--red);}
+
+/* ─── TEMP CONTINUOUS INPUT ─── */
+#rel-temp-ft-display{
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);
+  padding:5px 10px;font-size:12px;transition:color .3s;
+}
+/* ─── KAPPA BAR ─── */
+.kappa-zone{
+  display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;margin-top:4px;
+}
+/* ─── TOOLTIP IMPROVED ─── */
+[title]{cursor:help;}
+/* ─── ORIENT + VIB GROUPS → allow 3 columns ─── */
+#orient-group, #vib-group{ flex-wrap:wrap; }
+
+.err{font-size:11px;color:var(--red);margin-top:6px;padding:7px 11px;background:var(--red-dim);border-radius:var(--r2);border:1px solid rgba(245,101,101,.15);display:none;}
+.success-toast{
+  position:fixed;bottom:24px;right:24px;z-index:100;
+  background:var(--bg2);border:1px solid rgba(62,207,142,.35);border-radius:var(--r);
+  padding:13px 18px;font-size:13px;color:var(--green);
+  box-shadow:var(--shadow-lg);
+  display:flex;align-items:center;gap:9px;
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:740px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);z-index:70;}
+  .topbar{display:flex;}
+  .main{height:calc(100vh - 54px);margin-top:54px;}
+  .page{padding:16px 14px;}
+  .g2{grid-template-columns:1fr;}
+  .g3{grid-template-columns:1fr 1fr;}
+  .ctrl-stats{grid-template-columns:1fr 1fr;}
+  .rv{font-size:30px;}
+  .rm{grid-template-columns:1fr 1fr;}
+  .calc-strip{grid-template-columns:1fr 1fr;}
+  .step-sublabel{display:none;}
+  .madd{flex-direction:column;}
+  .madd .field{min-width:100%;}
+  .mi{flex-wrap:wrap;gap:6px;}
+  .mi-obs{min-width:100%;white-space:normal;}
+}
+@media(max-width:420px){
+  .g3{grid-template-columns:1fr;}
+  .ctrl-stats{grid-template-columns:1fr;}
+  .stepper{padding:10px;}
+  .step-label{font-size:10.5px;}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 16a6 6 0 1 1 6-6 6 6 0 0 1-6 6zm0-9a3 3 0 1 0 3 3 3 3 0 0 0-3-3z"/></svg>
+      </div>
+      <div>
+        <div class="logo-title">Lubricación<br>Rodamientos</div>
+        <div class="logo-sub">Sistema v6.0 — Tribología</div>
+      </div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <span class="nav-label">Cálculos</span>
+      <div class="nav-item active" id="nav-calculos" onclick="showPage('calculos',this);closeMobileMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c-4 4-6 7-6 10a6 6 0 0012 0c0-3-2-6-6-10z"/></svg>
+        Lubricación &amp; Relubricación
+      </div>
+    </div>
+    <div class="nav-section">
+      <span class="nav-label">Gestión</span>
+      <div class="nav-item" id="nav-control" onclick="showPage('control',this);closeMobileMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        Control de mediciones
+        <span class="nav-badge" id="nb-med">0</span>
+      </div>
+      <div class="nav-item" id="nav-rodamientos" onclick="showPage('rodamientos',this);closeMobileMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2"/></svg>
+        Base de datos
+        <span class="nav-badge" id="nb-rod">55</span>
+      </div>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="footer-row">
+      <span class="footer-label">Rodamientos en BD</span>
+      <span class="footer-val" id="sc">—</span>
+    </div>
+    <div class="sync-row">
+      <div class="sync-dot" id="sync-dot"></div>
+      <span class="sync-txt" id="sync-txt">Sin sincronización</span>
+    </div>
+  </div>
+</aside>
+
+<div class="overlay" id="overlay" onclick="closeMobileMenu()"></div>
+
+<!-- ── TOPBAR mobile ── -->
+<div class="topbar">
+  <div class="topbar-title">Rodamientos</div>
+  <div class="menu-btn" onclick="openMobileMenu()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+
+  <!-- ── CÁLCULOS ── -->
+  <div id="page-calculos" class="page active">
+    <div class="ph">
+      <div class="ph-left">
+        <div class="ph-title">Lubricación &amp; Relubricación</div>
+        <div class="ph-desc">Flujo guiado en 3 pasos. Complete cada sección y guarde el registro al finalizar.</div>
+      </div>
+    </div>
+
+    <div class="stepper" id="stepper">
+      <div class="step active" id="step-1" onclick="goStep(1)">
+        <div class="step-num" id="sn-1">1</div>
+        <div class="step-info">
+          <div class="step-label">Rodamiento</div>
+          <div class="step-sublabel">Equipo &amp; selección</div>
+        </div>
+      </div>
+      <div class="step-sep"></div>
+      <div class="step" id="step-2" onclick="goStep(2)">
+        <div class="step-num" id="sn-2">2</div>
+        <div class="step-info">
+          <div class="step-label">Lubricante</div>
+          <div class="step-sublabel">Cantidad en gramos</div>
+        </div>
+      </div>
+      <div class="step-sep"></div>
+      <div class="step" id="step-3" onclick="goStep(3)">
+        <div class="step-num" id="sn-3">3</div>
+        <div class="step-info">
+          <div class="step-label">Relubricación</div>
+          <div class="step-sublabel">Intervalo &amp; guardar</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div id="panel-1">
+      <div class="card">
+        <div class="ct">Equipo y rodamiento</div>
+        <div class="g2">
+          <div class="field">
+            <label>Equipo / Máquina</label>
+            <input type="text" id="calc-equipo" placeholder="ej. Compresor #3, Molino A">
+          </div>
+          <div class="field">
+            <label>Rodamiento</label>
+            <div class="sel-wrap"><select id="calc-bearing"><option value="">— Seleccionar —</option></select></div>
+          </div>
+        </div>
+        <div id="calc-pills" style="display:none;"></div>
+      </div>
+      <button class="btn btn-next" onclick="nextStep1()">
+        Continuar — Calcular lubricante
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <div id="err-1" class="err"></div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="panel-2" style="display:none;">
+      <div class="card" id="s2-sum"></div>
+      <div class="card">
+        <div class="ct">Método de lubricación</div>
+        <div class="tg" id="lub-type-group">
+          <div class="tb active" data-val="costado" onclick="selectLubType(this)">Por el costado<span class="tv">Q = 0.005 × D × B</span></div>
+          <div class="tb" data-val="centro" onclick="selectLubType(this)">Por el centro<span class="tv">Q = 0.002 × D × B</span></div>
+        </div>
+      </div>
+      <div id="lub-result"></div>
+      <button class="btn btn-next" onclick="nextStep2()">
+        Continuar — Calcular intervalo
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <!-- STEP 3 -->
+    <div id="panel-3" style="display:none;">
+      <div class="card" id="s3-sum"></div>
+      <div class="card">
+        <div class="ct">Parámetros de operación</div>
+        <div class="g2">
+          <div class="field">
+            <label>Velocidad (rpm)</label>
+            <input type="number" id="rel-rpm" placeholder="ej. 1450" min="1" oninput="calcRelub()">
+          </div>
+          <div class="field">
+            <label>Tipo de rodamiento
+              <span title="El tipo de rodamiento afecta el factor K base (SKF/FAG), la viscosidad requerida ν₁ y la generación de calor. Rodillos esféricos requieren mayor viscosidad base que bolas rígidas a igual n·dm." style="cursor:help;font-size:10px;color:var(--text3);margin-left:4px;">ⓘ</span>
+            </label>
+            <div class="sel-wrap"><select id="rel-type" onchange="calcRelub()">
+              <option value="bolas_rigido">Rígido de bolas — K = 1.0×10⁶</option>
+              <option value="contacto_angular">Contacto angular — K = 1.0×10⁶</option>
+              <option value="rodillos_cilindricos">Rodillos cilíndricos — K = 5.5×10⁵</option>
+              <option value="rodillos_conicos">Rodillos cónicos — K = 4.0×10⁵</option>
+              <option value="rodillos_esferico">Rodillos esféricos — K = 5.0×10⁵</option>
+              <option value="agujas">Rodamientos de agujas — K = 3.5×10⁵</option>
+              <option value="axial_bolas">Axial de bolas — K = 7.0×10⁵</option>
+              <option value="bolas">Bolas (genérico) — K = 1.0×10⁶</option>
+              <option value="rodillos">Rodillos (genérico) — K = 5.0×10⁵</option>
+            </select></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">Factores de corrección</div>
+        <div class="field">
+          <label>Temperatura de operación (°C)
+            <span title="Modelo continuo SKF: fT = 2^(-(T-70)/15). Cada 15°C sobre 70°C la vida de grasa se reduce ~50%. Ingrese la temperatura real medida en el alojamiento del rodamiento." style="cursor:help;font-size:10px;color:var(--text3);margin-left:4px;">ⓘ fT = 2^(-(T−70)/15)</span>
+          </label>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <input type="number" id="rel-temp-c" placeholder="ej. 70" min="20" max="220" step="1"
+              style="flex:1;min-width:90px;max-width:130px;"
+              oninput="calcRelub()" value="70">
+            <div id="rel-temp-ft-display" style="font-family:var(--mono);font-size:12px;color:var(--accent2);min-width:90px;">fT = 1.000</div>
+            <div id="rel-temp-warn" style="font-size:11px;color:var(--yellow);display:none;"></div>
+          </div>
+          <div class="hint"><span class="hint-title">Modelo exponencial de degradación térmica (SKF)</span>
+            <b>≤ 70°C:</b> fT = 1.0 — Condición base, vida plena de grasa.<br>
+            <b>85°C:</b> fT ≈ 0.50 — Vida reducida a la mitad respecto a 70°C.<br>
+            <b>100°C:</b> fT ≈ 0.25 — Vida reducida al 25%. Evaluar grasa sintética.<br>
+            <b>&gt; 120°C:</b> fT &lt; 0.10 — Requiere grasa especial alta temperatura. Verificar sellado.
+          </div>
+        </div>
+        <!-- Hidden field for backward compatibility with grease scoring -->
+        <input type="hidden" id="temp-legacy-val" value="1">
+        <div class="field" style="margin-top:13px;">
+          <label>Contaminación del ambiente</label>
+          <div class="tg" id="cont-group">
+            <div class="tb active" data-val="1"   onclick="sf(this,'cont-group')">Limpio<span class="tv">f=1.0</span></div>
+            <div class="tb"        data-val="0.5" onclick="sf(this,'cont-group')">Polvo moderado<span class="tv">f=0.5</span></div>
+            <div class="tb"        data-val="0.2" onclick="sf(this,'cont-group')">Alta contaminación<span class="tv">f=0.2</span></div>
+          </div>
+          <div class="hint"><span class="hint-title">Criterio — Contaminación ambiental</span>
+            <b>Limpio (f=1.0):</b> Sala técnica o interior sellado. Sin polvo ni humedad. Rodamientos 2RS/ZZ en salas de control.<br>
+            <b>Polvo moderado (f=0.5):</b> Talleres metalmecánicos, plantas con ventilación. Partículas no abrasivas. ISO 4406 clase 17–19.<br>
+            <b>Alta contaminación (f=0.2):</b> Minería, cementeras, trituradoras, molinos. ISO 4406 ≥20. Relubricar frecuentemente para purgar contaminantes (criterio SKF).
+          </div>
+        </div>
+        <div class="field" style="margin-top:13px;">
+          <label>Nivel de carga</label>
+          <div class="tg" id="carga-group">
+            <div class="tb active" data-val="1"   onclick="sf(this,'carga-group')">Baja<span class="tv">f=1.0</span></div>
+            <div class="tb"        data-val="0.7" onclick="sf(this,'carga-group')">Media<span class="tv">f=0.7</span></div>
+            <div class="tb"        data-val="0.4" onclick="sf(this,'carga-group')">Alta<span class="tv">f=0.4</span></div>
+          </div>
+          <div class="hint"><span class="hint-title">Criterio — Carga (relación C/P)</span>
+            <b>Baja (C/P ≥ 15):</b> Carga menor al 7% de la capacidad dinámica. Ventiladores, ejes de transmisión ligeros, rodillos de retorno.<br>
+            <b>Media (C/P 8–15):</b> Mayoría de aplicaciones: motores eléctricos, bombas centrífugas, reductores, compresores de tornillo.<br>
+            <b>Alta (C/P &lt; 8):</b> Cargas elevadas, choque o impacto. Prensas, molinos, trituradoras. Según FAG (WL 81115) reducen significativamente el intervalo.
+          </div>
+        </div>
+        <div class="field" style="margin-top:13px;">
+          <label>Vibración
+            <span title="ISO 10816-3: Velocidad RMS en mm/s. La alta vibración causa fatiga acelerada de la película lubricante, falsa brinelación y migración de grasa. SKF recomienda reducir el intervalo a la mitad cuando vibración ≥ 2.8 mm/s RMS." style="cursor:help;font-size:10px;color:var(--text3);margin-left:4px;">ⓘ ISO 10816</span>
+          </label>
+          <div class="tg" id="vib-group">
+            <div class="tb active" data-val="1"   onclick="sf(this,'vib-group')">Baja &lt;2.8 mm/s<span class="tv">f=1.0</span></div>
+            <div class="tb"        data-val="0.7" onclick="sf(this,'vib-group')">Moderada 2.8–7<span class="tv">f=0.7</span></div>
+            <div class="tb"        data-val="0.5" onclick="sf(this,'vib-group')">Alta &gt;7 mm/s<span class="tv">f=0.5</span></div>
+          </div>
+          <div class="hint"><span class="hint-title">Criterio — Vibración (ISO 10816-3)</span>
+            <b>Baja (f=1.0):</b> &lt; 2.8 mm/s RMS. Máquinas bien balanceadas, alineadas, sobre base rígida. Condición normal.<br>
+            <b>Moderada (f=0.7):</b> 2.8–7 mm/s RMS. Equipos con desbalanceo leve, vibración estructural. FAG recomienda reducir intervalo 30%.<br>
+            <b>Alta (f=0.5):</b> ≥ 7 mm/s RMS o impactos frecuentes. Cribas, martillos, compactadoras, trituradoras. Puede causar falsa brinelación; SKF recomienda reducir intervalo a la mitad.
+          </div>
+        </div>
+        <div class="field" style="margin-top:13px;">
+          <label>Orientación del eje
+            <span title="La orientación afecta la retención de grasa. En vertical, la grasa tiende a migrar por gravedad, reduciendo la vida efectiva hasta un 30-50% respecto a horizontal. Requiere más lubricación o sellos mejorados." style="cursor:help;font-size:10px;color:var(--text3);margin-left:4px;">ⓘ Retención de grasa</span>
+          </label>
+          <div class="tg" id="orient-group">
+            <div class="tb active" data-val="1.0"  onclick="sf(this,'orient-group')">Horizontal<span class="tv">f=1.0</span></div>
+            <div class="tb"        data-val="0.7"  onclick="sf(this,'orient-group')">Inclinado &gt;45°<span class="tv">f=0.7</span></div>
+            <div class="tb"        data-val="0.5"  onclick="sf(this,'orient-group')">Vertical<span class="tv">f=0.5</span></div>
+          </div>
+          <div class="hint"><span class="hint-title">Criterio — Orientación del eje (SKF/FAG)</span>
+            <b>Horizontal (f=1.0):</b> Condición base. Grasa retenida por geometría. No hay penalización.<br>
+            <b>Inclinado &gt;45° (f=0.7):</b> Migración parcial de grasa por gravedad. Aumentar frecuencia o cantidad.<br>
+            <b>Vertical (f=0.5):</b> Mayor riesgo de pérdida de grasa hacia abajo. Requiere sellos superiores, grasa NLGI 3 o relubricación más frecuente.
+          </div>
+        </div>
+      </div>
+      <div id="rel-result">
+        <div class="rp"><div class="empty"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Ingrese la velocidad en rpm para calcular</div></div>
+      </div>
+      <button class="btn btn-save" onclick="saveToControl()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Guardar registro en Control de mediciones
+      </button>
+      <div style="display:flex;justify-content:center;margin-top:11px;">
+        <button class="btn btn-reset" onclick="resetWizard()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          Nuevo cálculo
+        </button>
+      </div>
+      <div id="save-status" style="text-align:center;font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:7px;"></div>
+    </div>
+  </div><!-- /calculos -->
+
+  <!-- ── CONTROL ── -->
+  <div id="page-control" class="page">
+    <div class="ph">
+      <div class="ph-left">
+        <div class="ph-title">Control de Mediciones</div>
+        <div class="ph-desc">Historial de juego radial por equipo y rodamiento. Haga clic en ✏ para editar una medición.</div>
+      </div>
+    </div>
+    <div class="ctrl-stats">
+      <div class="cstat"><div class="cstat-l">Total mediciones</div><div class="cstat-v" id="stat-total">0</div></div>
+      <div class="cstat"><div class="cstat-l">Registros activos</div><div class="cstat-v" id="stat-records">0</div></div>
+      <div class="cstat"><div class="cstat-l">Equipos distintos</div><div class="cstat-v" id="stat-equipos">0</div></div>
+    </div>
+    <div class="filter-row">
+      <div class="sel-wrap" style="flex:1;min-width:130px;"><select id="f-equipo" onchange="renderRecords()"><option value="">Todos los equipos</option></select></div>
+      <div class="sel-wrap" style="flex:1;min-width:130px;"><select id="f-bearing" onchange="renderRecords()"><option value="">Todos los rodamientos</option></select></div>
+      <div class="sw" style="flex:1.4;min-width:120px;">
+        <svg class="si" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="f-text" placeholder="Buscar equipo..." oninput="renderRecords()">
+      </div>
+    </div>
+    <div id="records-list"></div>
+  </div>
+
+  <!-- ── BASE DE DATOS ── -->
+  <div id="page-rodamientos" class="page">
+    <div class="ph"><div class="ph-left"><div class="ph-title">Base de Datos</div><div class="ph-desc">Catálogo de rodamientos con dimensiones D, d y B. Los rodamientos añadidos manualmente se sincronizan junto con los registros.</div></div></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0;">
+        <div class="ct" style="margin:0;flex:1;">Rodamientos &nbsp;<span id="db-count" style="color:var(--text3);font-size:9px;font-family:var(--mono);font-weight:400;"></span></div>
+        <button class="btn btn-primary btn-sm" onclick="toggleAddForm()" id="add-btn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg> Nuevo
+        </button>
+      </div>
+      <div class="slide" id="add-form-wrapper">
+        <div class="slide-inner">
+          <div class="g3" style="margin-bottom:10px;">
+            <div class="field"><label>Nombre / referencia</label><input type="text" id="new-name" placeholder="ej. 6205-2Z/C3"></div>
+            <div class="field"><label>d — diám. interno (mm)</label><input type="number" id="new-d" placeholder="25" min="0"></div>
+            <div class="field"><label>D — diám. externo (mm)</label><input type="number" id="new-D" placeholder="52" min="0"></div>
+          </div>
+          <div class="g2">
+            <div class="field"><label>B — Ancho (mm)</label><input type="number" id="new-B" placeholder="15" min="0"></div>
+            <div class="field" style="display:flex;align-items:flex-end;"><button class="btn btn-primary" style="width:100%;" onclick="addBearing()">Agregar rodamiento</button></div>
+          </div>
+          <div id="add-error" class="err"></div>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <div class="sw" style="margin-bottom:11px;">
+          <svg class="si" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="db-search" placeholder="Buscar rodamiento..." oninput="renderBearingList()">
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Referencia</th><th>d (mm)</th><th>D (mm)</th><th>B (mm)</th><th>dm (mm)</th><th></th></tr></thead>
+            <tbody id="bearing-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div><!-- /shell -->
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════
+const BEARINGS_DB=[{"nombre":"22217 EK/C3","d":85,"D":150,"B":36},{"nombre":"22220-E1-K","d":100,"D":180,"B":46},{"nombre":"22211-E1K","d":55,"D":100,"B":25},{"nombre":"22213-E1AKM","d":65,"D":120,"B":31},{"nombre":"6209-2Z/C3","d":45,"D":85,"B":19},{"nombre":"22215-E1-K/C3","d":75,"D":130,"B":31},{"nombre":"6212-2Z/C3","d":60,"D":110,"B":22},{"nombre":"23140BK-MB/C3","d":200,"D":340,"B":112},{"nombre":"22232 CCK/C3W","d":160,"D":290,"B":80},{"nombre":"22328 CCJA/C4W33","d":140,"D":300,"B":102},{"nombre":"22222-E1-AKM/C3","d":110,"D":200,"B":53},{"nombre":"NJ2316-E-M1A/C3","d":80,"D":170,"B":58},{"nombre":"22228-E1-K/C3","d":140,"D":250,"B":68},{"nombre":"6313-2ZR-C3","d":65,"D":140,"B":33},{"nombre":"22212 CCK/C3W33","d":60,"D":110,"B":28},{"nombre":"6309-2Z/C3","d":45,"D":100,"B":25},{"nombre":"22217-E1-K","d":85,"D":150,"B":36},{"nombre":"22211-E1K,FAG","d":55,"D":100,"B":25},{"nombre":"22236 CCK/C3W33","d":180,"D":320,"B":86},{"nombre":"22234 CCKW33","d":170,"D":310,"B":86},{"nombre":"22218-E1-K/C3","d":90,"D":160,"B":40},{"nombre":"22230 CCK/C3W33","d":150,"D":270,"B":73},{"nombre":"22232","d":160,"D":290,"B":80},{"nombre":"NU 2309 ECP SKF","d":45,"D":100,"B":36},{"nombre":"NJ2309  MC4","d":45,"D":100,"B":36},{"nombre":"22220-E1-K,FAG","d":100,"D":180,"B":46},{"nombre":"6317-2Z/C3","d":85,"D":180,"B":41},{"nombre":"6210-2Z/C3","d":50,"D":90,"B":20},{"nombre":"6319-2Z/C3","d":95,"D":200,"B":45},{"nombre":"22211 EK","d":55,"D":100,"B":25},{"nombre":"32307 J2/QC3-32306","d":35,"D":80,"B":32.75},{"nombre":"6209-2Z/C3,SKF","d":45,"D":85,"B":19},{"nombre":"6213-2Z/C3-6212-2Z/C3","d":65,"D":120,"B":23},{"nombre":"6308-2RSR/C3","d":40,"D":90,"B":23},{"nombre":"6207-2RSR","d":35,"D":72,"B":17},{"nombre":"22210-E1-K/C3","d":50,"D":90,"B":23},{"nombre":"22222-E1-AKM","d":110,"D":200,"B":53},{"nombre":"6213-2Z/C3","d":65,"D":120,"B":23},{"nombre":"6208-2ZR-C3","d":40,"D":80,"B":18},{"nombre":"6308-2Z/C3","d":40,"D":90,"B":23},{"nombre":"YAR 210-2F","d":50,"D":90,"B":51.6},{"nombre":"23148BMBC3","d":240,"D":400,"B":128},{"nombre":"6311 2ZC3","d":55,"D":120,"B":29},{"nombre":"6307-2ZR-C3--6207-2Z,SKF","d":35,"D":80,"B":21},{"nombre":"NU215E M1C3","d":75,"D":130,"B":25},{"nombre":"6308-2RSR/C3--6207-2RSR","d":40,"D":90,"B":23},{"nombre":"6312-2Z/C3","d":60,"D":130,"B":31},{"nombre":"6310-2ZR/C3-6309-2Z/C3","d":50,"D":110,"B":27},{"nombre":"32309 B,SKF","d":45,"D":100,"B":38.25},{"nombre":"22224-E1-K/C3","d":120,"D":215,"B":58},{"nombre":"22228 CCK/C","d":140,"D":250,"B":68},{"nombre":"32308","d":40,"D":90,"B":35.25},{"nombre":"6206-2RSR/C3","d":30,"D":62,"B":16},{"nombre":"NU315-E-M1","d":75,"D":160,"B":37},{"nombre":"SYJ 70 TG","d":70,"D":125,"B":69.9}];
+
+let bearings=[...BEARINGS_DB];
+let lubType='costado';
+let records=[];
+let recIdCounter=1,measIdCounter=1,lubEvtIdCounter=1;
+const chartInstances={};
+let currentStep=1;
+
+// ══════════════════════════════════════════════
+//  JSONBIN SYNC
+//  1. Crear cuenta gratuita en https://jsonbin.io
+//  2. Crear un BIN con contenido: {}
+//  3. Copiar BIN ID y Master Key abajo
+// ══════════════════════════════════════════════
+const JSONBIN_ID  = 'TU_BIN_ID_AQUI';
+const JSONBIN_KEY = 'TU_MASTER_KEY_AQUI';
+const SYNC_ON = JSONBIN_ID !== 'TU_BIN_ID_AQUI';
+let syncTimer=null;
+
+function setSyncUI(s){
+  const dot=document.getElementById('sync-dot'),txt=document.getElementById('sync-txt');
+  dot.classList.remove('on','saving');
+  if(s==='on'){dot.classList.add('on');txt.textContent='Sincronizado ✓';}
+  else if(s==='saving'){dot.classList.add('saving');txt.textContent='Guardando…';}
+  else if(s==='err'){txt.textContent='Error de sync';}
+  else{txt.textContent='Sin sincronización';}
+}
+async function pushData(){
+  if(!SYNC_ON)return;setSyncUI('saving');
+  try{
+    const r=await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}`,{
+      method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':JSONBIN_KEY},
+      body:JSON.stringify({records,recIdCounter,measIdCounter,lubEvtIdCounter,bearingsExtra:bearings.slice(BEARINGS_DB.length)})
+    });
+    if(!r.ok)throw 0;setSyncUI('on');
+  }catch{setSyncUI('err');}
+}
+async function pullData(){
+  if(!SYNC_ON)return;
+  try{
+    const r=await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}/latest`,{headers:{'X-Master-Key':JSONBIN_KEY}});
+    if(!r.ok)return;const{record:d}=await r.json();if(!d)return;
+    if(d.records){records=d.records;recIdCounter=d.recIdCounter||recIdCounter;measIdCounter=d.measIdCounter||measIdCounter;lubEvtIdCounter=d.lubEvtIdCounter||lubEvtIdCounter;}
+    if(d.bearingsExtra&&d.bearingsExtra.length)bearings=[...BEARINGS_DB,...d.bearingsExtra];
+    populateSelects();renderBearingList();updateCtrlStats();updateCtrlFilters();renderRecords();
+    document.getElementById('nb-med').textContent=totalMed();setSyncUI('on');
+  }catch{setSyncUI('err');}
+}
+function schedulePush(){clearTimeout(syncTimer);syncTimer=setTimeout(pushData,900);}
+
+// ══════════════════════════════════════════════
+//  NAV
+// ══════════════════════════════════════════════
+function showPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  (el||document.getElementById('nav-'+name)).classList.add('active');
+}
+function openMobileMenu(){document.getElementById('sidebar').classList.add('mobile-open');document.getElementById('overlay').classList.add('open');}
+function closeMobileMenu(){document.getElementById('sidebar').classList.remove('mobile-open');document.getElementById('overlay').classList.remove('open');}
+
+// ══════════════════════════════════════════════
+//  SELECTS
+// ══════════════════════════════════════════════
+function populateSelects(){
+  const sel=document.getElementById('calc-bearing'),curr=sel.value;
+  sel.innerHTML='<option value="">— Seleccionar —</option>';
+  bearings.forEach((b,i)=>{const o=document.createElement('option');o.value=i;o.textContent=b.nombre;sel.appendChild(o);});
+  sel.value=curr;
+  document.getElementById('sc').textContent=bearings.length;
+  document.getElementById('nb-rod').textContent=bearings.length;
+}
+
+// ══════════════════════════════════════════════
+//  WIZARD
+// ══════════════════════════════════════════════
+function goStep(n){if(n<currentStep)setStep(n);}
+function setStep(n){
+  currentStep=n;
+  [1,2,3].forEach(i=>{
+    document.getElementById('panel-'+i).style.display=i===n?'block':'none';
+    const s=document.getElementById('step-'+i);
+    s.classList.remove('active','done');
+    if(i<n)s.classList.add('done');else if(i===n)s.classList.add('active');
+    document.getElementById('sn-'+i).textContent=i<n?'✓':i;
+  });
+  document.querySelector('.main').scrollTo({top:0,behavior:'smooth'});
+}
+
+function nextStep1(){
+  const equipo=document.getElementById('calc-equipo').value.trim();
+  const idx=document.getElementById('calc-bearing').value;
+  const errEl=document.getElementById('err-1');
+  if(!equipo||!idx){errEl.textContent='Complete el equipo y seleccione un rodamiento.';errEl.style.display='block';return;}
+  errEl.style.display='none';
+  const b=bearings[idx],dm=(b.D+b.d)/2;
+  const sumHTML=`<div class="ct">Rodamiento seleccionado</div>
+    <div style="font-size:15px;font-weight:700;margin-bottom:4px;letter-spacing:-.01em;">${b.nombre}</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:9px;font-family:var(--mono);">${equipo}</div>
+    <div class="pills"><span class="pill p-blue">d=${b.d} mm</span><span class="pill p-blue">D=${b.D} mm</span><span class="pill p-blue">B=${b.B} mm</span><span class="pill p-amber">dm=${dm.toFixed(1)} mm</span></div>`;
+  document.getElementById('s2-sum').innerHTML=sumHTML;
+  document.getElementById('s3-sum').innerHTML=sumHTML;
+  calcLub();setStep(2);
+}
+function nextStep2(){
+  document.getElementById('rel-result').innerHTML=`<div class="rp"><div class="empty"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Ingrese la velocidad en rpm para calcular</div></div>`;
+  document.getElementById('rel-rpm').value='';
+  document.getElementById('save-status').textContent='';
+  setStep(3);
+}
+function resetWizard(){
+  document.getElementById('calc-equipo').value='';
+  document.getElementById('calc-bearing').value='';
+  document.getElementById('calc-pills').style.display='none';
+  ['cont-group','carga-group','vib-group','lub-type-group','orient-group'].forEach(g=>{
+    const btns=document.querySelectorAll(`#${g} .tb`);
+    if(btns.length){btns.forEach(b=>b.classList.remove('active'));btns[0].classList.add('active');}
+  });
+  lubType='costado';
+  const tempEl=document.getElementById('rel-temp-c');
+  if(tempEl) tempEl.value='70';
+  const ftDisp=document.getElementById('rel-temp-ft-display');
+  if(ftDisp) ftDisp.textContent='fT = 1.000';
+  const tempWarn=document.getElementById('rel-temp-warn');
+  if(tempWarn) tempWarn.style.display='none';
+  document.getElementById('rel-rpm').value='';
+  document.getElementById('rel-type').value='bolas_rigido';
+  document.getElementById('save-status').textContent='';
+  setStep(1);
+}
+
+// ══════════════════════════════════════════════
+//  LUB
+// ══════════════════════════════════════════════
+function selectLubType(el){
+  document.querySelectorAll('#lub-type-group .tb').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');lubType=el.dataset.val;calcLub();
+}
+function calcLub(){
+  const idx=document.getElementById('calc-bearing').value;if(!idx)return;
+  const b=bearings[idx],factor=lubType==='costado'?0.005:0.002,qty=factor*b.D*b.B;
+  const lbl=lubType==='costado'?'Lubricación por el costado':'Lubricación por el centro';
+  document.getElementById('lub-result').innerHTML=`
+    <div class="rp">
+      <div class="rh">
+        <div class="rl">${lbl}</div>
+        <div style="display:flex;align-items:baseline;gap:4px;"><div class="rv">${qty.toFixed(2)}</div><span class="ru">g</span></div>
+        <div class="rf">Q = ${factor} × D × B = ${factor} × <strong>${b.D}</strong> × <strong>${b.B}</strong> = <strong>${qty.toFixed(2)} g</strong></div>
+      </div>
+      <div class="rm">
+        <div class="mc"><div class="ml">D exterior</div><div class="mv">${b.D}</div><div class="mu">mm</div></div>
+        <div class="mc"><div class="ml">Ancho B</div><div class="mv">${b.B}</div><div class="mu">mm</div></div>
+        <div class="mc"><div class="ml">Factor k</div><div class="mv">${factor}</div><div class="mu">constante</div></div>
+        <div class="mc"><div class="ml">Cantidad</div><div class="mv">${qty.toFixed(2)}</div><div class="mu">g</div></div>
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+//  RELUB HELPERS
+// ══════════════════════════════════════════════
+// sf: selecciona toggle button dentro de un grupo y recalcula
+function sf(el,gid){document.querySelectorAll(`#${gid} .tb`).forEach(b=>b.classList.remove('active'));el.classList.add('active');calcRelub();}
+// gf: obtiene el valor numérico del toggle button activo en un grupo
+function gf(gid){const s=document.querySelector(`#${gid} .tb.active`);return s?parseFloat(s.dataset.val):1;}
+
+// ══════════════════════════════════════════════
+//  K factor (SKF/FAG methodology), ν₁ exponent multiplier, thermal factor
+//  Referencias: SKF General Catalogue 2018 §3.3, FAG WL 81115
+// ══════════════════════════════════════════════
+const BEARING_TYPE_DATA = {
+  bolas_rigido:         { K: 1.0e6, label:'Rígido de bolas',          nu1_mult:1.0, thermalFactor:1.0 },
+  contacto_angular:     { K: 1.0e6, label:'Contacto angular',          nu1_mult:1.0, thermalFactor:1.05 },
+  rodillos_cilindricos: { K: 5.5e5, label:'Rodillos cilíndricos',     nu1_mult:1.3, thermalFactor:1.1  },
+  rodillos_conicos:     { K: 4.0e5, label:'Rodillos cónicos',         nu1_mult:1.5, thermalFactor:1.15 },
+  rodillos_esferico:    { K: 5.0e5, label:'Rodillos esféricos',       nu1_mult:1.3, thermalFactor:1.1  },
+  agujas:               { K: 3.5e5, label:'Agujas',                    nu1_mult:1.6, thermalFactor:1.2  },
+  axial_bolas:          { K: 7.0e5, label:'Axial de bolas',           nu1_mult:1.2, thermalFactor:1.05 },
+  bolas:                { K: 1.0e6, label:'Bolas (genérico)',          nu1_mult:1.0, thermalFactor:1.0  },
+  rodillos:             { K: 5.0e5, label:'Rodillos (genérico)',       nu1_mult:1.3, thermalFactor:1.1  },
+};
+
+// ══════════════════════════════════════════════
+//  VISCOSIDAD REQUERIDA ν₁ (mm²/s a 40°C)
+//  Fórmula aproximada SKF: ν₁ = k × (dm)^0.5 / n^0.5
+//  Fuente: SKF General Catalogue 2018, Fig. 3-3
+// ══════════════════════════════════════════════
+function calcNu1(dm, rpm, bearingTypeMult) {
+  if(!dm || !rpm || rpm <= 0) return null;
+  // Aproximación polinómica de las curvas SKF (válida para 10 ≤ n·dm ≤ 2e6)
+  const ndm = rpm * dm;
+  let nu1;
+  if(ndm < 10000)      nu1 = 3000 / Math.pow(ndm, 0.5);
+  else if(ndm < 100000) nu1 = 4500 / Math.pow(ndm, 0.5);
+  else                  nu1 = 6000 / Math.pow(ndm, 0.5);
+  return nu1 * (bearingTypeMult || 1.0);
+}
+
+// ══════════════════════════════════════════════
+//  FACTOR κ (kappa) ELASTOHIDRODINÁMICO
+//  κ = ν_real / ν₁
+//  κ < 1: lubricación deficiente  | κ 1-4: régimen EHD ideal | κ > 4: exceso
+// ══════════════════════════════════════════════
+function calcKappa(nuReal, nu1) {
+  if(!nuReal || !nu1 || nu1 <= 0) return null;
+  return nuReal / nu1;
+}
+
+function kappaLabel(k) {
+  if(k === null) return { text:'N/A', cls:'', desc:'No calculado' };
+  if(k < 0.4)   return { text:`κ = ${k.toFixed(2)}`, cls:'danger', desc:'⚠ Lubricación muy deficiente — Riesgo severo de desgaste y falla prematura' };
+  if(k < 1.0)   return { text:`κ = ${k.toFixed(2)}`, cls:'warn',   desc:'⚠ Lubricación deficiente — Película lubricante insuficiente' };
+  if(k <= 4.0)  return { text:`κ = ${k.toFixed(2)}`, cls:'ok',     desc:'✓ Régimen EHD ideal — Película lubricante completa' };
+  return         { text:`κ = ${k.toFixed(2)}`, cls:'warn',         desc:'ℹ Exceso de viscosidad — Pérdida de potencia por batido de grasa' };
+}
+
+// ══════════════════════════════════════════════
+//  FACTOR DE TEMPERATURA CONTINUO (Modelo SKF)
+//  fT = 2^(-(T-70)/15)   para T ≥ 70°C
+//  Cada 15°C sobre 70°C → vida de grasa se reduce 50%
+// ══════════════════════════════════════════════
+function calcFT(tempC) {
+  const t = parseFloat(tempC) || 70;
+  if(t <= 70) return 1.0;
+  return Math.pow(2, -(t - 70) / 15);
+}
+
+function calcRelub(){
+  const idx = document.getElementById('calc-bearing').value;
+  const rpm = parseFloat(document.getElementById('rel-rpm').value);
+  const typeKey = document.getElementById('rel-type').value;
+  const resEl = document.getElementById('rel-result');
+  if(!idx || isNaN(rpm) || rpm <= 0) return;
+
+  const b = bearings[idx];
+  const dm = (b.D + b.d) / 2;
+  const ndm = rpm * dm;
+  const btype = BEARING_TYPE_DATA[typeKey] || BEARING_TYPE_DATA['bolas'];
+
+  // ── Factor K por tipo de rodamiento ──
+  const K = btype.K;
+  const t0 = K * Math.pow(ndm, -0.5);
+
+  // ── Factor temperatura continuo ──
+  const tempC = parseFloat(document.getElementById('rel-temp-c')?.value) || 70;
+  const fT = calcFT(tempC);
+
+  // Actualizar display de fT
+  const ftDisplay = document.getElementById('rel-temp-ft-display');
+  const tempWarn  = document.getElementById('rel-temp-warn');
+  if(ftDisplay) {
+    const pct = (fT * 100).toFixed(1);
+    ftDisplay.textContent = `fT = ${fT.toFixed(3)}  (${pct}% vida)`;
+    ftDisplay.style.color = fT >= 0.8 ? 'var(--green)' : fT >= 0.4 ? 'var(--yellow)' : 'var(--red)';
+  }
+  if(tempWarn) {
+    if(tempC > 120) {
+      tempWarn.textContent = `⚠ ${tempC}°C — Requiere grasa sintética de alta temperatura. Verificar sellado.`;
+      tempWarn.style.display = 'block';
+    } else if(tempC > 100) {
+      tempWarn.textContent = `⚠ ${tempC}°C — Evaluar grasa sintética PAO/éster. Vida muy reducida.`;
+      tempWarn.style.display = 'block';
+    } else if(tempC > 85) {
+      tempWarn.textContent = `⚠ ${tempC}°C — Preferir grasa con aceite base sintético.`;
+      tempWarn.style.display = 'block';
+    } else {
+      tempWarn.style.display = 'none';
+    }
+  }
+  // Guardar fT en hidden para compatibilidad con grease scoring
+  const legacyEl = document.getElementById('temp-legacy-val');
+  if(legacyEl) legacyEl.value = fT.toFixed(4);
+
+  // ── Demás factores ──
+  const fC  = gf('cont-group');
+  const fCa = gf('carga-group');
+  const fV  = gf('vib-group');
+  const fO  = gf('orient-group');  // Orientación (nuevo)
+
+  const fF = fT * fC * fCa * fV * fO;
+  const t  = t0 * fF;
+  const tD = t / 24;
+  const tM = tD / 30;
+
+  // ── Factor DN y alerta de velocidad ──
+  const DN = dm * rpm; // mismo que ndm
+  const speed = classifySpeed(ndm);
+  let dnAlert = '';
+  if(speed === 'muy_alta') {
+    dnAlert = `<div style="margin-top:8px;padding:6px 10px;background:rgba(245,101,101,.08);border-left:3px solid var(--red);border-radius:var(--r2);font-size:11px;color:var(--red);">⚠ n·dm = ${Math.round(ndm).toLocaleString()} rpm·mm — Velocidad MUY ALTA. Validar con fabricante. Riesgo de sobretemperatura.</div>`;
+  } else if(speed === 'alta') {
+    dnAlert = `<div style="margin-top:8px;padding:6px 10px;background:rgba(251,191,36,.08);border-left:3px solid var(--yellow);border-radius:var(--r2);font-size:11px;color:var(--yellow);">⚠ n·dm = ${Math.round(ndm).toLocaleString()} rpm·mm — Alta velocidad. Evitar ISO VG 460. Preferir ISO VG 100–150.</div>`;
+  }
+
+  // ── Cálculo κ (kappa) ──
+  const nu1 = calcNu1(dm, rpm, btype.nu1_mult);
+  // Viscosidad de referencia: usamos la grasa top si ya fue analizada en grease panel
+  // Por defecto mostramos nu1 requerida para que el técnico compare
+  const kappaInfo = nu1 ? `
+    <div style="margin-top:8px;padding:8px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);">
+      <div style="font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;">Viscosidad requerida (EHD)</div>
+      <div style="font-family:var(--mono);font-size:14px;font-weight:600;color:var(--accent2);">ν₁ = ${nu1.toFixed(1)} mm²/s <span style="font-size:10px;color:var(--text3);">(a 40°C)</span></div>
+      <div style="font-size:10.5px;color:var(--text2);margin-top:3px;">Compare con viscosidad de su grasa seleccionada para obtener κ = ν_grasa / ν₁</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:2px;">κ &lt; 1 = deficiente · κ 1–4 = EHD ideal · κ &gt; 4 = exceso viscosidad</div>
+    </div>` : '';
+
+  let sc, st;
+  if(t < 250)      { sc = 's-danger'; st = 'Intervalo muy corto — verificar condiciones'; }
+  else if(t < 1000){ sc = 's-ok';     st = 'Intervalo normal'; }
+  else             { sc = 's-warn';   st = 'Intervalo largo — condiciones favorables'; }
+
+  resEl.innerHTML = `
+    <div class="rp">
+      <div class="rh">
+        <div class="rl">Intervalo de relubricación</div>
+        <div style="display:flex;align-items:baseline;gap:4px;"><div class="rv">${t.toFixed(1)}</div><span class="ru">h</span></div>
+        <div class="rs">${tD.toFixed(1)} días · ${tM.toFixed(2)} meses</div>
+        <span class="sb ${sc}">${st}</span>
+        <div class="rf" style="margin-top:10px;">
+          t₀ = K × (n·dm)⁻⁰·⁵ = ${K.toExponential(1)} × ${Math.round(ndm).toLocaleString()}⁻⁰·⁵ = ${t0.toFixed(1)} h<br>
+          fT = 2^(-(${tempC}−70)/15) = <strong>${fT.toFixed(3)}</strong><br>
+          t = t₀ × fT × fC × fCa × fV × fOrient = ${t0.toFixed(1)} × ${fT.toFixed(3)} × ${fC} × ${fCa} × ${fV} × ${fO} = <strong>${t.toFixed(1)} h</strong>
+        </div>
+        ${dnAlert}
+        ${kappaInfo}
+      </div>
+      <div class="rm">
+        <div class="mc"><div class="ml">n·dm</div><div class="mv">${Math.round(ndm).toLocaleString()}</div><div class="mu">rpm·mm</div></div>
+        <div class="mc"><div class="ml">t₀ base</div><div class="mv">${t0.toFixed(1)}</div><div class="mu">horas</div></div>
+        <div class="mc"><div class="ml">dm</div><div class="mv">${dm.toFixed(1)}</div><div class="mu">mm</div></div>
+        <div class="mc"><div class="ml">F total</div><div class="mv">${fF.toFixed(4)}</div><div class="mu">factor</div></div>
+        <div class="mc"><div class="ml">Temp.</div><div class="mv">${tempC}</div><div class="mu">°C</div></div>
+        <div class="mc"><div class="ml">ν₁ req.</div><div class="mv">${nu1?nu1.toFixed(1):'—'}</div><div class="mu">mm²/s</div></div>
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+//  SAVE
+// ══════════════════════════════════════════════
+function saveToControl(){
+  const equipo=document.getElementById('calc-equipo').value.trim();
+  const idx=document.getElementById('calc-bearing').value;
+  if(!equipo||!idx){alert('Falta equipo o rodamiento.');return;}
+  const b=bearings[idx], bname=b.nombre;
+  const factor=lubType==='costado'?0.005:0.002;
+  const lubQty=(factor*b.D*b.B).toFixed(2);
+  const rpm=parseFloat(document.getElementById('rel-rpm').value);
+  const typeKey=document.getElementById('rel-type').value;
+  const btype = BEARING_TYPE_DATA[typeKey] || BEARING_TYPE_DATA['bolas'];
+
+  // Temperatura continua
+  const tempC = parseFloat(document.getElementById('rel-temp-c')?.value) || 70;
+  const fT    = calcFT(tempC);
+  const fC    = gf('cont-group');
+  const fCa   = gf('carga-group');
+  const fV    = gf('vib-group');
+  const fO    = gf('orient-group');
+
+  let intervalo=null, t0v=null, fTotal=null, ndm=null, nu1=null;
+  if(!isNaN(rpm) && rpm>0){
+    const dm=(b.D+b.d)/2;
+    ndm  = rpm * dm;
+    const K = btype.K;
+    t0v  = K * Math.pow(ndm, -0.5);
+    fTotal = fT * fC * fCa * fV * fO;
+    intervalo = t0v * fTotal;
+    nu1 = calcNu1(dm, rpm, btype.nu1_mult);
+  }
+
+  const calcData={
+    lubQty, lubMethod:lubType, intervalo, ndm, t0:t0v, fTotal,
+    tempC,        // temperatura real en °C
+    nu1,          // viscosidad requerida EHD
+    bearingType: typeKey,
+    factors:{ temp:fT, cont:fC, carga:fCa, vib:fV, orient:fO },
+    tipoRod: typeKey,
+  };
+
+  let rec=records.find(r=>r.equipo===equipo&&r.bearingName===bname);
+  const isNew=!rec;
+  if(!rec){rec={id:recIdCounter++,equipo,bearingName:bname,calcData,mediciones:[]};records.push(rec);}
+  else rec.calcData=calcData;
+  updateCtrlStats();updateCtrlFilters();renderRecords();
+  document.getElementById('nb-med').textContent=totalMed();
+  document.getElementById('save-status').textContent=isNew?`✓ Registro creado — ${equipo}`:`✓ Registro actualizado — ${equipo}`;
+  schedulePush();
+  setTimeout(()=>{
+    showPage('control',document.getElementById('nav-control'));
+    setTimeout(()=>{const el=document.getElementById(`rc-${rec.id}`);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});toggleCard(rec.id,true);}},120);
+  },600);
+}
+
+// ══════════════════════════════════════════════
+//  CONTROL
+// ══════════════════════════════════════════════
+function addMeasToRecord(recId){
+  const fecha=document.getElementById(`mf-${recId}`).value;
+  const jr=parseFloat(document.getElementById(`mjr-${recId}`).value);
+  const obs=document.getElementById(`mobs-${recId}`).value.trim();
+  const errEl=document.getElementById(`merr-${recId}`);
+  if(!fecha||isNaN(jr)||jr<0){errEl.textContent='Ingrese fecha y juego radial válidos.';errEl.style.display='block';return;}
+  errEl.style.display='none';
+  const rec=records.find(r=>r.id===recId);if(!rec)return;
+  rec.mediciones.push({id:measIdCounter++,fecha,jr:parseFloat(jr.toFixed(4)),obs});
+  rec.mediciones.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  document.getElementById(`mf-${recId}`).value=today();
+  document.getElementById(`mjr-${recId}`).value='';
+  document.getElementById(`mobs-${recId}`).value='';
+  updateCtrlStats();document.getElementById('nb-med').textContent=totalMed();
+  refreshCardBody(recId);schedulePush();
+  showToast(`Medición agregada — ${rec.equipo}`);
+}
+
+function startEditMeas(recId,measId){
+  const rec=records.find(r=>r.id===recId);if(!rec)return;
+  const m=rec.mediciones.find(x=>x.id===measId);if(!m)return;
+  const row=document.getElementById(`mi-${recId}-${measId}`);if(!row)return;
+  row.classList.add('editing');
+  row.innerHTML=`<div class="mi-edit-form">
+    <div class="field"><label>Fecha</label><input type="date" id="ef-${recId}-${measId}" value="${m.fecha}"></div>
+    <div class="field"><label>Juego radial (mm)</label><input type="number" id="ejr-${recId}-${measId}" value="${m.jr}" step="0.001" min="0"></div>
+    <div class="field" style="flex:1.6;"><label>Observaciones</label><input type="text" id="eobs-${recId}-${measId}" value="${m.obs||''}"></div>
+    <div class="mi-edit-btns">
+      <button class="btn btn-save-inline" onclick="confirmEditMeas(${recId},${measId})">Guardar</button>
+      <button class="btn btn-cancel-inline" onclick="cancelEditMeas(${recId},${measId})">Cancelar</button>
+    </div>
+  </div>`;
+}
+
+function confirmEditMeas(recId,measId){
+  const rec=records.find(r=>r.id===recId);if(!rec)return;
+  const m=rec.mediciones.find(x=>x.id===measId);if(!m)return;
+  const fecha=document.getElementById(`ef-${recId}-${measId}`).value;
+  const jr=parseFloat(document.getElementById(`ejr-${recId}-${measId}`).value);
+  const obs=document.getElementById(`eobs-${recId}-${measId}`).value.trim();
+  if(!fecha||isNaN(jr)||jr<0){alert('Fecha y juego radial son obligatorios.');return;}
+  m.fecha=fecha;m.jr=parseFloat(jr.toFixed(4));m.obs=obs;
+  rec.mediciones.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  refreshCardBody(recId);schedulePush();
+  showToast('Medición actualizada');
+}
+
+function cancelEditMeas(recId,measId){refreshCardBody(recId);}
+
+function deleteMeas(recId,measId){
+  const rec=records.find(r=>r.id===recId);if(!rec)return;
+  rec.mediciones=rec.mediciones.filter(m=>m.id!==measId);
+  if(!rec.mediciones.length){records=records.filter(r=>r.id!==recId);updateCtrlStats();updateCtrlFilters();renderRecords();}
+  else{updateCtrlStats();refreshCardBody(recId);}
+  document.getElementById('nb-med').textContent=totalMed();schedulePush();
+}
+
+function deleteRecord(recId){
+  if(!confirm('¿Eliminar este registro y todas sus mediciones?'))return;
+  records=records.filter(r=>r.id!==recId);
+  updateCtrlStats();updateCtrlFilters();renderRecords();
+  document.getElementById('nb-med').textContent=totalMed();schedulePush();
+}
+
+function totalMed(){return records.reduce((s,r)=>s+r.mediciones.length,0);}
+
+function updateCtrlStats(){
+  document.getElementById('stat-total').textContent=totalMed();
+  document.getElementById('stat-records').textContent=records.length;
+  document.getElementById('stat-equipos').textContent=new Set(records.map(r=>r.equipo)).size;
+}
+
+function updateCtrlFilters(){
+  const feSel=document.getElementById('f-equipo'),fbSel=document.getElementById('f-bearing');
+  const prevE=feSel.value,prevB=fbSel.value;
+  const eqs=[...new Set(records.map(r=>r.equipo))].sort();
+  const rods=[...new Set(records.map(r=>r.bearingName))].sort();
+  feSel.innerHTML='<option value="">Todos los equipos</option>';
+  eqs.forEach(e=>{const o=document.createElement('option');o.value=e;o.textContent=e;feSel.appendChild(o);});feSel.value=prevE;
+  fbSel.innerHTML='<option value="">Todos los rodamientos</option>';
+  rods.forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;fbSel.appendChild(o);});fbSel.value=prevB;
+}
+
+function renderRecords(){
+  const fe=document.getElementById('f-equipo').value;
+  const fb=document.getElementById('f-bearing').value;
+  const ft=(document.getElementById('f-text').value||'').toLowerCase();
+  const filtered=records.filter(r=>{
+    if(fe&&r.equipo!==fe)return false;
+    if(fb&&r.bearingName!==fb)return false;
+    if(ft&&!r.equipo.toLowerCase().includes(ft)&&!r.bearingName.toLowerCase().includes(ft))return false;
+    return true;
+  });
+  const container=document.getElementById('records-list');
+  if(!filtered.length){container.innerHTML=`<div class="no-rec">${records.length===0?'Aún no hay registros. Cree uno desde Cálculos.':'Sin resultados para los filtros.'}</div>`;return;}
+  const openIds=new Set();
+  container.querySelectorAll('.rc-body.open').forEach(el=>openIds.add(parseInt(el.dataset.rid)));
+  container.innerHTML=filtered.map(r=>buildCardHTML(r,openIds.has(r.id))).join('');
+  filtered.forEach(r=>{if(openIds.has(r.id))buildChart(r);});
+}
+
+function refreshCardBody(recId){
+  const rec=records.find(r=>r.id===recId);if(!rec)return;
+  const bodyEl=document.querySelector(`.rc-body[data-rid="${recId}"]`);if(!bodyEl)return;
+  const wasOpen=bodyEl.classList.contains('open');
+  // Detect which sub-tab is active before re-render
+  const activeTabEl=bodyEl.querySelector('.card-tab.active');
+  const activeTab=activeTabEl?activeTabEl.id.replace(`tab-`,'').replace(`-${recId}`,''):'ctrl';
+  // Re-build inner panels
+  const ctrlPanel=bodyEl.querySelector(`#panel-ctrl-${recId}`);
+  const grasaPanel=bodyEl.querySelector(`#panel-grasa-${recId}`);
+  const pdfPanel=bodyEl.querySelector(`#panel-pdf-${recId}`);
+  if(ctrlPanel) ctrlPanel.innerHTML=buildCardBodyInner(rec);
+  if(grasaPanel) grasaPanel.innerHTML=buildGreasePanel(rec);
+  if(pdfPanel) pdfPanel.innerHTML=buildReportePanel(rec);
+  if(wasOpen)bodyEl.classList.add('open');
+  const card=bodyEl.closest('.rc');
+  if(card){
+    card.querySelector('.rc-badge').textContent=`${rec.mediciones.length} medición${rec.mediciones.length!==1?'es':''}`;
+    const last=rec.mediciones[rec.mediciones.length-1];
+    card.querySelector('.rc-jr').textContent=last?last.jr+' mm':'—';
+  }
+  if(wasOpen&&rec.mediciones.length>=1)buildChart(rec);
+}
+
+// JR color thresholds (relative: warn if >20% over first, danger if >50%)
+function jrClass(rec,jr){
+  if(!rec.mediciones.length)return'';
+  const first=rec.mediciones[0].jr;
+  if(!first||first===0)return'';
+  const ratio=(jr-first)/first;
+  if(ratio>=0.5)return'jr-danger';
+  if(ratio>=0.2)return'jr-warn';
+  return'jr-ok';
+}
+function dotClass(cls){
+  if(cls==='jr-danger')return'danger';
+  if(cls==='jr-warn')return'warn';
+  return'ok';
+}
+
+function buildCardHTML(r,expanded){
+  const last=r.mediciones.length?r.mediciones[r.mediciones.length-1]:null;
+  const cd=r.calcData||{};
+  return `
+  <div class="rc" id="rc-${r.id}">
+    <div class="rc-head" onclick="toggleCard(${r.id})">
+      <div class="rc-left">
+        <div class="rc-title">${r.equipo}</div>
+        <div class="rc-sub">${r.bearingName}</div>
+        ${cd.intervalo?`<div class="rc-meta">Relubricar cada ${(cd.intervalo/24).toFixed(1)} días &nbsp;·&nbsp; ${cd.lubQty} g grasa</div>`:''}
+      </div>
+      <div class="rc-right">
+        <span class="rc-badge">${r.mediciones.length} medición${r.mediciones.length!==1?'es':''}</span>
+        <span class="rc-jr">${last?last.jr+' mm':'—'}</span>
+        <button class="btn btn-danger" onclick="event.stopPropagation();deleteRecord(${r.id})" title="Eliminar registro">✕</button>
+        <svg class="chevron${expanded?' open':''}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
+    <div class="rc-body${expanded?' open':''}" data-rid="${r.id}">
+      <div class="card-tabs">
+        <button class="card-tab active" id="tab-ctrl-${r.id}" onclick="switchCardTab(${r.id},'ctrl')">
+          📊 Control
+        </button>
+        <button class="card-tab" id="tab-grasa-${r.id}" onclick="switchCardTab(${r.id},'grasa')">
+          🧪 Grasa
+        </button>
+        <button class="card-tab" id="tab-pdf-${r.id}" onclick="switchCardTab(${r.id},'pdf')">
+          📄 Reporte
+        </button>
+      </div>
+      <div class="card-tab-panel active" id="panel-ctrl-${r.id}">${buildCardBodyInner(r)}</div>
+      <div class="card-tab-panel" id="panel-grasa-${r.id}">${buildGreasePanel(r)}</div>
+      <div class="card-tab-panel" id="panel-pdf-${r.id}">${buildReportePanel(r)}</div>
+    </div>
+  </div>`;
+}
+
+function buildCardBodyInner(r){
+  const cd=r.calcData||{};
+  const stripHtml=(cd.lubQty||cd.intervalo)?`
+    <div class="calc-strip">
+      ${cd.lubQty?`<div class="cs-cell"><div class="cs-l">Grasa req.</div><div class="cs-v ac">${cd.lubQty} g</div></div>`:''}
+      ${cd.lubMethod?`<div class="cs-cell"><div class="cs-l">Método</div><div class="cs-v">${cd.lubMethod==='costado'?'Costado':'Centro'}</div></div>`:''}
+      ${cd.intervalo?`<div class="cs-cell"><div class="cs-l">Intervalo</div><div class="cs-v ac">${cd.intervalo.toFixed(0)} h</div></div>`:''}
+      ${cd.intervalo?`<div class="cs-cell"><div class="cs-l">En días</div><div class="cs-v">${(cd.intervalo/24).toFixed(1)} d</div></div>`:''}
+      ${cd.tempC!=null?`<div class="cs-cell"><div class="cs-l">T operac.</div><div class="cs-v" style="color:${cd.tempC>100?'var(--red)':cd.tempC>80?'var(--yellow)':'var(--green)'};">${cd.tempC}°C</div></div>`:''}
+      ${cd.nu1!=null?`<div class="cs-cell"><div class="cs-l">ν₁ req.</div><div class="cs-v" style="color:var(--blue);">${cd.nu1.toFixed(1)}</div></div>`:''}
+      ${cd.fTotal!=null?`<div class="cs-cell"><div class="cs-l">F total</div><div class="cs-v">${cd.fTotal.toFixed(4)}</div></div>`:''}
+    </div>`:'';
+
+  const chartHtml=r.mediciones.length>=1?`
+    <div class="chart-sec">
+      <div class="chart-t">Evolución del juego radial</div>
+      <div class="chart-c"><canvas id="chart-${r.id}"></canvas></div>
+    </div>`:'';
+
+  const measRows=r.mediciones.length===0
+    ?`<div style="color:var(--text3);font-size:12px;padding:12px 0;">Sin mediciones aún. Agregue la primera abajo.</div>`
+    :r.mediciones.map(m=>{
+      const cls=jrClass(r,m.jr);
+      const dc=dotClass(cls);
+      return `<div class="mi" id="mi-${r.id}-${m.id}">
+        <div class="jr-dot ${dc}"></div>
+        <span class="mi-date">${fmtDate(m.fecha)}</span>
+        <span class="mi-jr ${cls}">${m.jr} mm</span>
+        <span class="mi-obs">${m.obs||'—'}</span>
+        <div class="mi-actions">
+          <button class="btn btn-edit" onclick="startEditMeas(${r.id},${m.id})" title="Editar">✏</button>
+          <button class="btn btn-danger" onclick="deleteMeas(${r.id},${m.id})" title="Eliminar">✕</button>
+        </div>
+      </div>`;}).join('');
+
+  const lubEvts=(r.lubEvents||[]);
+  const lubEvtRows=lubEvts.length===0
+    ?`<div style="color:var(--text3);font-size:12px;padding:10px 0;">Sin eventos de lubricación registrados.</div>`
+    :lubEvts.map(e=>`<div class="lub-event">
+        <div class="lub-event-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c-4 4-6 7-6 10a6 6 0 0012 0c0-3-2-6-6-10z"/></svg></div>
+        <span class="lub-event-date">${fmtDate(e.fecha)}</span>
+        <span class="lub-event-obs">${e.obs||'Lubricación aplicada'}</span>
+        <button class="btn btn-danger" onclick="deleteLubEvent(${r.id},${e.id})">✕</button>
+      </div>`).join('');
+
+  return `${buildAlerta(r)}${stripHtml}${chartHtml}
+  <div class="meas-list">
+    <div class="mh"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c-4 4-6 7-6 10a6 6 0 0012 0c0-3-2-6-6-10z"/></svg><span>Registrar evento de lubricación</span></div>
+    <div class="madd">
+      <div class="field"><label>Fecha de lubricación</label><input type="date" id="lf-${r.id}" value="${today()}"></div>
+      <div class="field" style="flex:2;"><label>Observaciones (grasa, técnico, etc.)</label><input type="text" id="lobs-${r.id}" placeholder="ej. Grasa SKF LGEP 2, técnico Juan"></div>
+      <div style="flex-shrink:0;display:flex;align-items:flex-end;">
+        <button class="btn btn-teal" onclick="addLubEvent(${r.id})" style="background:rgba(74,158,255,.1);color:var(--blue);border-color:rgba(74,158,255,.25);">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg> Registrar
+        </button>
+      </div>
+    </div>
+    <div id="lerr-${r.id}" class="err"></div>
+    <div>${lubEvtRows}</div>
+
+    <div class="mh" style="margin-top:10px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>Agregar medición de juego radial</span></div>
+    <div class="madd">
+      <div class="field"><label>Fecha</label><input type="date" id="mf-${r.id}" value="${today()}"></div>
+      <div class="field"><label>Juego radial (mm)</label><input type="number" id="mjr-${r.id}" placeholder="ej. 0.052" step="0.001" min="0"></div>
+      <div class="field" style="flex:1.6;"><label>Observaciones</label><input type="text" id="mobs-${r.id}" placeholder="opcional..."></div>
+      <div style="flex-shrink:0;display:flex;align-items:flex-end;">
+        <button class="btn btn-teal" onclick="addMeasToRecord(${r.id})">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg> Agregar
+        </button>
+      </div>
+    </div>
+    <div id="merr-${r.id}" class="err"></div>
+    <div class="mh" style="margin-top:6px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <span>Historial JR (${r.mediciones.length})</span>
+      <span style="margin-left:auto;font-size:10px;color:var(--text3);">
+        <span style="display:inline-flex;align-items:center;gap:3px;margin-right:8px;"><span style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;"></span>Normal</span>
+        <span style="display:inline-flex;align-items:center;gap:3px;margin-right:8px;"><span style="width:7px;height:7px;border-radius:50%;background:var(--yellow);display:inline-block;"></span>&gt;20%</span>
+        <span style="display:inline-flex;align-items:center;gap:3px;"><span style="width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block;"></span>&gt;50%</span>
+      </span>
+    </div>
+    <div>${measRows}</div>
+
+  </div>`;
+}
+
+function toggleCard(recId,forceOpen){
+  const body=document.querySelector(`.rc-body[data-rid="${recId}"]`);
+  const chev=document.querySelector(`#rc-${recId} .chevron`);
+  if(!body)return;
+  const opening=forceOpen!==undefined?forceOpen:!body.classList.contains('open');
+  body.classList.toggle('open',opening);chev.classList.toggle('open',opening);
+  if(opening){const rec=records.find(r=>r.id===recId);if(rec&&rec.mediciones.length>=1)setTimeout(()=>buildChart(rec),50);}
+}
+
+function switchCardTab(recId,tab){
+  const body=document.querySelector(`.rc-body[data-rid="${recId}"]`);
+  if(!body)return;
+  body.querySelectorAll('.card-tab').forEach(t=>t.classList.remove('active'));
+  body.querySelectorAll('.card-tab-panel').forEach(p=>p.classList.remove('active'));
+  const tabEl=body.querySelector(`#tab-${tab}-${recId}`);
+  const panelEl=body.querySelector(`#panel-${tab}-${recId}`);
+  if(tabEl)tabEl.classList.add('active');
+  if(panelEl)panelEl.classList.add('active');
+  if(tab==='ctrl'){const rec=records.find(r=>r.id===recId);if(rec&&rec.mediciones.length>=1)setTimeout(()=>buildChart(rec),50);}
+}
+
+function buildChart(rec){
+  const cid=`chart-${rec.id}`,canvas=document.getElementById(cid);if(!canvas)return;
+  if(chartInstances[cid]){chartInstances[cid].destroy();delete chartInstances[cid];}
+  const sorted=[...rec.mediciones].sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  const labels=sorted.map(m=>fmtDate(m.fecha)),data=sorted.map(m=>m.jr);
+  const ctx=canvas.getContext('2d');
+  const grad=ctx.createLinearGradient(0,0,0,175);
+  grad.addColorStop(0,'rgba(232,164,40,0.22)');grad.addColorStop(1,'rgba(232,164,40,0)');
+  // Point colors by state
+  const ptColors=sorted.map(m=>{
+    const cls=jrClass(rec,m.jr);
+    if(cls==='jr-danger')return'#f56565';
+    if(cls==='jr-warn')return'#fbbf24';
+    return'#3ecf8e';
+  });
+  chartInstances[cid]=new Chart(ctx,{
+    type:'line',
+    data:{labels,datasets:[{label:'Juego radial (mm)',data,borderColor:'#e8a428',backgroundColor:grad,borderWidth:2,pointBackgroundColor:ptColors,pointBorderColor:'#0a0b0d',pointBorderWidth:2,pointRadius:5,pointHoverRadius:7,tension:0.35,fill:true}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:450,easing:'easeInOutQuart'},
+      plugins:{legend:{display:false},
+        tooltip:{backgroundColor:'#1f242d',borderColor:'#2e3748',borderWidth:1,titleColor:'#8b95a5',bodyColor:'#f5c35a',
+          titleFont:{family:"'DM Mono',monospace",size:10},bodyFont:{family:"'DM Mono',monospace",size:13},padding:10,cornerRadius:8,
+          callbacks:{label:c=>` ${c.parsed.y.toFixed(4)} mm`,afterLabel:c=>{const o=sorted[c.dataIndex].obs;return o?` ↳ ${o}`:'';}}}},
+      scales:{
+        x:{grid:{color:'rgba(37,44,56,0.8)',drawTicks:false},border:{color:'#252c38'},ticks:{color:'#4e5a6a',font:{family:"'DM Mono',monospace",size:9},maxRotation:35}},
+        y:{grid:{color:'rgba(37,44,56,0.8)',drawTicks:false},border:{color:'#252c38'},ticks:{color:'#4e5a6a',font:{family:"'DM Mono',monospace",size:9},callback:v=>v.toFixed(3)}}
+      }
+    }
+  });
+}
+
+// ══════════════════════════════════════════════
+//  DATABASE
+// ══════════════════════════════════════════════
+function renderBearingList(){
+  const q=(document.getElementById('db-search')?.value||'').toLowerCase();
+  const filtered=bearings.map((b,i)=>({b,i})).filter(({b})=>b.nombre.toLowerCase().includes(q));
+  document.getElementById('db-count').textContent=`(${filtered.length}/${bearings.length})`;
+  document.getElementById('bearing-tbody').innerHTML=filtered.map(({b,i})=>{
+    const dm=((b.D+b.d)/2).toFixed(1),isNew=i>=BEARINGS_DB.length;
+    return `<tr>
+      <td><b style="letter-spacing:-.01em;">${b.nombre}</b>${isNew?' <span class="pill p-green" style="font-size:9px;padding:1px 6px;vertical-align:middle;">nuevo</span>':''}</td>
+      <td class="mono">${b.d}</td><td class="mono">${b.D}</td><td class="mono">${b.B}</td><td class="mono">${dm}</td>
+      <td>${isNew?`<button class="btn btn-danger" onclick="removeBearing(${i})">Eliminar</button>`:''}</td>
+    </tr>`;
+  }).join('')||`<tr><td colspan="6" style="text-align:center;padding:22px;color:var(--text3);">No se encontraron rodamientos</td></tr>`;
+}
+function toggleAddForm(){
+  const w=document.getElementById('add-form-wrapper'),btn=document.getElementById('add-btn');
+  const o=w.classList.contains('open');
+  w.classList.toggle('open',!o);
+  btn.innerHTML=o?`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg> Nuevo`:`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg> Cancelar`;
+}
+function addBearing(){
+  const name=document.getElementById('new-name').value.trim();
+  const d=parseFloat(document.getElementById('new-d').value);
+  const D=parseFloat(document.getElementById('new-D').value);
+  const B=parseFloat(document.getElementById('new-B').value);
+  const errEl=document.getElementById('add-error');
+  if(!name||isNaN(d)||isNaN(D)||isNaN(B)||d<=0||D<=0||B<=0){errEl.textContent='Complete todos los campos con valores válidos.';errEl.style.display='block';return;}
+  if(D<=d){errEl.textContent='D debe ser mayor que d.';errEl.style.display='block';return;}
+  errEl.style.display='none';
+  bearings.push({nombre:name,d,D,B});
+  populateSelects();renderBearingList();
+  ['new-name','new-d','new-D','new-B'].forEach(id=>document.getElementById(id).value='');
+  toggleAddForm();schedulePush();showToast(`Rodamiento "${name}" agregado`);
+}
+
+// ══════════════════════════════════════════════
+//  LUBRICACION EVENTS
+// ══════════════════════════════════════════════
+function addLubEvent(recId){
+  const fecha=document.getElementById(`lf-${recId}`).value;
+  const obs=document.getElementById(`lobs-${recId}`).value.trim();
+  const errEl=document.getElementById(`lerr-${recId}`);
+  if(!fecha){errEl.textContent='Ingrese la fecha de lubricación.';errEl.style.display='block';return;}
+  errEl.style.display='none';
+  const rec=records.find(r=>r.id===recId);if(!rec)return;
+  if(!rec.lubEvents)rec.lubEvents=[];
+  rec.lubEvents.push({id:lubEvtIdCounter++,fecha,obs});
+  rec.lubEvents.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  document.getElementById(`lf-${recId}`).value=today();
+  document.getElementById(`lobs-${recId}`).value='';
+  refreshCardBody(recId);schedulePush();
+  showToast(`Lubricación registrada — ${rec.equipo}`);
+}
+function deleteLubEvent(recId,evtId){
+  const rec=records.find(r=>r.id===recId);if(!rec||!rec.lubEvents)return;
+  rec.lubEvents=rec.lubEvents.filter(e=>e.id!==evtId);
+  refreshCardBody(recId);schedulePush();
+}
+
+// ══════════════════════════════════════════════
+//  ALERTA VENCIMIENTO
+// ══════════════════════════════════════════════
+function buildAlerta(rec){
+  const cd=rec.calcData||{};
+  if(!cd.intervalo)return'';
+  const lubEvents=rec.lubEvents||[];
+  const lastLub=lubEvents.length?lubEvents[lubEvents.length-1]:null;
+  if(!lastLub)return`<div class="alerta-box"><div class="alerta-label">Alerta de relubricación</div><div style="font-size:11px;color:var(--text3);margin-top:5px;">Registre un evento de lubricación para activar la alerta de vencimiento.</div></div>`;
+  const intervaloDias=cd.intervalo/24;
+  const fechaLub=new Date(lastLub.fecha+'T00:00:00');
+  const fechaProxima=new Date(fechaLub.getTime()+intervaloDias*86400000);
+  const hoy=new Date(); hoy.setHours(0,0,0,0);
+  const diasRestantes=Math.round((fechaProxima-hoy)/86400000);
+  const pct=Math.max(0,Math.min(100,Math.round((diasRestantes/intervaloDias)*100)));
+  let cls,label;
+  if(diasRestantes<0){cls='vencido';label=`Vencido hace ${Math.abs(diasRestantes)} día${Math.abs(diasRestantes)!==1?'s':''}`;}
+  else if(diasRestantes===0){cls='danger';label='Vence hoy';}
+  else if(pct<=25){cls='danger';label=`${diasRestantes} día${diasRestantes!==1?'s':''} restante${diasRestantes!==1?'s':''}`;}
+  else if(pct<=50){cls='warn';label=`${diasRestantes} días restantes`;}
+  else{cls='ok';label=`${diasRestantes} días restantes`;}
+  return`<div class="alerta-box">
+    <div class="alerta-row">
+      <span class="alerta-label">Próxima lubricación — ${fmtDate(fechaProxima.toISOString().split('T')[0])}</span>
+      <span class="alerta-dias ${cls}">${label}</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill ${cls}" style="width:${cls==='vencido'?100:pct}%"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-top:4px;font-family:var(--mono);font-size:9px;color:var(--text3);">
+      <span>Última: ${fmtDate(lastLub.fecha)}</span>
+      <span>Intervalo: ${intervaloDias.toFixed(1)} días</span>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════
+//  EXPORT PDF — single record
+// ══════════════════════════════════════════════
+function exportRecordPDF(recId){
+  const rec=records.find(r=>r.id===recId);
+  if(!rec){showToast('Registro no encontrado');return;}
+  const cd=rec.calcData||{};
+  const lubEvts=rec.lubEvents||[];
+  const sorted=[...rec.mediciones].sort((a,b)=>a.fecha.localeCompare(b.fecha));
+
+  // Build alerta text for PDF
+  let alertaHTML='';
+  if(cd.intervalo&&lubEvts.length){
+    const lastLub=lubEvts[lubEvts.length-1];
+    const intervaloDias=cd.intervalo/24;
+    const fechaProxima=new Date(new Date(lastLub.fecha+'T00:00:00').getTime()+intervaloDias*86400000);
+    const hoy=new Date();hoy.setHours(0,0,0,0);
+    const diasRestantes=Math.round((fechaProxima-hoy)/86400000);
+    const pct=Math.max(0,Math.min(100,Math.round((diasRestantes/intervaloDias)*100)));
+    const cls=diasRestantes<0?'vencido':pct<=25?'danger':pct<=50?'warn':'ok';
+    const label=diasRestantes<0?`Vencido hace ${Math.abs(diasRestantes)} días`:`${diasRestantes} días restantes`;
+    alertaHTML=`
+      <div style="margin-bottom:16pt;padding:10pt 12pt;background:#f9f9f9;border:1pt solid #ddd;border-radius:6pt;">
+        <div style="font-size:8pt;color:#666;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6pt;">Alerta de relubricación</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6pt;">
+          <span style="font-size:9pt;color:#444;">Próxima lubricación: <b>${fmtDate(fechaProxima.toISOString().split('T')[0])}</b></span>
+          <span style="font-size:11pt;font-weight:700;color:${cls==='ok'?'#166534':cls==='warn'?'#92400e':'#991b1b'}">${label}</span>
+        </div>
+        <div style="height:8pt;background:#e5e7eb;border-radius:4pt;overflow:hidden;">
+          <div style="height:100%;width:${cls==='vencido'?100:pct}%;background:${cls==='ok'?'#16a34a':cls==='warn'?'#d97706':'#dc2626'};border-radius:4pt;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:4pt;font-size:8pt;color:#888;">
+          <span>Última lubricación: ${fmtDate(lastLub.fecha)}</span>
+          <span>Intervalo: ${intervaloDias.toFixed(1)} días</span>
+        </div>
+      </div>`;
+  }
+
+  // Build calc data table
+  let calcHTML='';
+  if(cd.lubQty||cd.intervalo){
+    const tempOp = cd.tempC != null ? cd.tempC : null;
+    const fTval  = tempOp != null ? calcFT(tempOp) : cd.factors?.temp;
+    const btypeLabel = cd.bearingType ? (BEARING_TYPE_DATA[cd.bearingType]?.label || cd.bearingType) : cd.tipoRod || '—';
+    calcHTML=`
+      <table style="width:100%;border-collapse:collapse;margin-bottom:16pt;font-size:9pt;">
+        <thead><tr style="background:#f0f0f0;">
+          <th style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:left;font-size:8pt;color:#555;text-transform:uppercase;letter-spacing:.05em;">Parámetro</th>
+          <th style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:right;font-size:8pt;color:#555;text-transform:uppercase;letter-spacing:.05em;">Valor</th>
+        </tr></thead>
+        <tbody>
+          ${cd.lubQty?`<tr><td style="padding:5pt 8pt;border:0.5pt solid #ccc;">Cantidad de grasa requerida</td><td style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:right;font-weight:600;">${cd.lubQty} g</td></tr>`:''}
+          ${cd.lubMethod?`<tr><td style="padding:5pt 8pt;border:0.5pt solid #ccc;">Método de lubricación</td><td style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:right;">${cd.lubMethod==='costado'?'Por el costado':'Por el centro'}</td></tr>`:''}
+          ${cd.intervalo?`<tr><td style="padding:5pt 8pt;border:0.5pt solid #ccc;">Intervalo de relubricación</td><td style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:right;font-weight:600;">${cd.intervalo.toFixed(1)} h (${(cd.intervalo/24).toFixed(1)} días)</td></tr>`:''}
+          ${cd.t0!=null?`<tr><td style="padding:5pt 8pt;border:0.5pt solid #ccc;">Tiempo base t₀</td><td style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:right;">${cd.t0.toFixed(1)} h</td></tr>`:''}
+          ${cd.fTotal!=null?`<tr><td style="padding:5pt 8pt;border:0.5pt solid #ccc;">Factor de corrección total (fT×fC×fCa×fV×fO)</td><td style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:right;">${cd.fTotal.toFixed(4)}</td></tr>`:''}
+          ${cd.ndm!=null?`<tr><td style="padding:5pt 8pt;border:0.5pt solid #ccc;">Factor de velocidad n·dm</td><td style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:right;">${Math.round(cd.ndm).toLocaleString()} rpm·mm</td></tr>`:''}
+          ${tempOp!=null?`<tr><td style="padding:5pt 8pt;border:0.5pt solid #ccc;">Temperatura de operación</td><td style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:right;">${tempOp}°C</td></tr>`:''}
+          ${fTval!=null?`<tr><td style="padding:5pt 8pt;border:0.5pt solid #ccc;">Factor temperatura fT = 2^(-(T−70)/15)</td><td style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:right;">${typeof fTval==='number'?fTval.toFixed(4):fTval}</td></tr>`:''}
+          ${cd.nu1!=null?`<tr><td style="padding:5pt 8pt;border:0.5pt solid #ccc;">Viscosidad requerida ν₁ (EHD, a 40°C)</td><td style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:right;font-weight:600;">${cd.nu1.toFixed(1)} mm²/s</td></tr>`:''}
+          <tr><td style="padding:5pt 8pt;border:0.5pt solid #ccc;">Tipo de rodamiento</td><td style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:right;">${btypeLabel}</td></tr>
+          ${cd.factors?.orient!=null?`<tr><td style="padding:5pt 8pt;border:0.5pt solid #ccc;">Factor orientación (fO)</td><td style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:right;">${cd.factors.orient}</td></tr>`:''}
+        </tbody>
+      </table>`;
+  }
+
+  // Build lub events table
+  let lubHTML='';
+  if(lubEvts.length){
+    lubHTML=`
+      <h3 style="font-size:11pt;font-weight:700;color:#111;margin:0 0 8pt;border-bottom:1pt solid #ddd;padding-bottom:5pt;">Eventos de lubricación</h3>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:16pt;font-size:9pt;">
+        <thead><tr style="background:#f0f0f0;">
+          <th style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:left;">Fecha</th>
+          <th style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:left;">Observaciones</th>
+        </tr></thead>
+        <tbody>${lubEvts.map(e=>`
+          <tr>
+            <td style="padding:5pt 8pt;border:0.5pt solid #ccc;font-family:monospace;font-size:9pt;color:#444;">${fmtDate(e.fecha)}</td>
+            <td style="padding:5pt 8pt;border:0.5pt solid #ccc;color:#333;">${e.obs||'—'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  // Build mediciones table
+  let measHTML='';
+  if(sorted.length){
+    measHTML=`
+      <h3 style="font-size:11pt;font-weight:700;color:#111;margin:0 0 8pt;border-bottom:1pt solid #ddd;padding-bottom:5pt;">Historial de juego radial</h3>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:14pt;font-size:9pt;">
+        <thead><tr style="background:#f0f0f0;">
+          <th style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:left;">#</th>
+          <th style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:left;">Fecha</th>
+          <th style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:right;">Juego radial (mm)</th>
+          <th style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:left;">Observaciones</th>
+        </tr></thead>
+        <tbody>${sorted.map((m,i)=>{
+          const cls=jrClass(rec,m.jr);
+          const color=cls==='jr-danger'?'#991b1b':cls==='jr-warn'?'#92400e':'#166534';
+          return`<tr style="background:${i%2===0?'#fff':'#fafafa'}">
+            <td style="padding:5pt 8pt;border:0.5pt solid #ccc;color:#888;font-size:8pt;">${i+1}</td>
+            <td style="padding:5pt 8pt;border:0.5pt solid #ccc;font-family:monospace;color:#444;">${fmtDate(m.fecha)}</td>
+            <td style="padding:5pt 8pt;border:0.5pt solid #ccc;text-align:right;font-weight:700;color:${color};">${m.jr} mm</td>
+            <td style="padding:5pt 8pt;border:0.5pt solid #ccc;color:#555;font-style:italic;">${m.obs||'—'}</td>
+          </tr>`;}).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  // Grease recommendation section — improved v2
+  const ga = rec.greaseAnalysis;
+  let greaseHTML = '';
+  if(ga && ga.ranking.length){
+    const top3 = ga.ranking.slice(0,3);
+    const informePrincipal = buildInformeText(top3[0].grease, ga.params);
+    greaseHTML = `
+      <h3 style="font-size:11pt;font-weight:700;color:#111;margin:0 0 8pt;border-bottom:1pt solid #ddd;padding-bottom:5pt;">Selección de Grasa Lubricante</h3>
+      <div style="margin-bottom:12pt;padding:9pt 11pt;background:#fffbeb;border:1pt solid #d97706;border-radius:6pt;">
+        <div style="font-size:8pt;color:#92400e;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6pt;font-family:monospace;">Recomendación para informe</div>
+        <div style="font-size:9pt;color:#333;line-height:1.65;">${informePrincipal}</div>
+      </div>
+      ${ga.generalAlerts.length?`<div style="margin-bottom:10pt;padding:7pt 10pt;background:#fef3c7;border:0.5pt solid #d97706;border-radius:4pt;font-size:8pt;color:#92400e;">${ga.generalAlerts.map(a=>'⚠ '+a.msg).join('<br>')}</div>`:''}
+      ${top3.map((item,i)=>{
+        const justif = buildTechnicalJustification(item.grease, ga.params);
+        return `<div style="margin-bottom:12pt;padding:9pt 11pt;background:${i===0?'#fffbeb':'#fafafa'};border:${i===0?'1pt solid #d97706':'0.5pt solid #e5e7eb'};border-radius:6pt;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6pt;">
+            <div>
+              <div style="font-size:10pt;font-weight:700;color:#111;">${['🥇','🥈','🥉'][i]} ${item.grease.familiaTecnica}</div>
+              <div style="font-size:8pt;color:#666;font-family:monospace;margin-top:2pt;">NLGI ${item.grease.nlgi} · ISO VG ${item.grease.viscosidadISO} · ${item.grease.base} · ${item.grease.epAdditive?'EP':'Sin EP'}</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;margin-left:12pt;">
+              <div style="font-size:18pt;font-weight:700;color:${i===0?'#b45309':'#374151'};">${item.score}</div>
+              <div style="font-size:7pt;color:#999;">/100 puntos</div>
+            </div>
+          </div>
+          <div style="font-size:8.5pt;color:#444;margin-bottom:6pt;line-height:1.6;">${justif}</div>
+          <div style="font-size:8pt;color:#555;margin-bottom:5pt;"><b>Productos de referencia:</b><br>
+            ${item.grease.productos.map(p=>`<span style="margin-right:6pt;">${p.marca} ${p.producto} <span style="color:#888;">(${p.tipo})</span></span>`).join('')}
+          </div>
+          ${item.alerts.filter(a=>a.type==='danger').length?`<div style="margin-top:4pt;font-size:8pt;color:#991b1b;background:#fef2f2;padding:4pt 7pt;border-radius:3pt;border-left:2pt solid #dc2626;">${item.alerts.filter(a=>a.type==='danger').map(a=>a.msg).join('<br>')}</div>`:''}
+          ${i===0&&ga.compatWarning?`<div style="margin-top:5pt;font-size:8pt;color:#6b21a8;background:#faf5ff;padding:4pt 7pt;border-radius:3pt;border-left:2pt solid #9333ea;">🔄 ${ga.compatWarning}</div>`:''}
+        </div>`;
+      }).join('')}
+      <div style="font-size:7.5pt;color:#999;border-top:0.5pt solid #e5e7eb;padding-top:6pt;line-height:1.6;">La selección automática de grasa es una recomendación técnica preliminar. La selección final debe validarse con ficha técnica del fabricante, recomendación OEM y condiciones reales de operación.</div>`;
+  }
+
+  // Capture chart as image
+  const chartCanvas=document.getElementById(`chart-${recId}`);
+  const chartImg=chartCanvas?chartCanvas.toDataURL('image/png'):'';
+  const chartSection=chartImg?`
+    <div style="margin-bottom:16pt;">
+      <h3 style="font-size:11pt;font-weight:700;color:#111;margin:0 0 8pt;border-bottom:1pt solid #ddd;padding-bottom:5pt;">Gráfica de evolución</h3>
+      <img src="${chartImg}" style="width:100%;max-height:220pt;object-fit:contain;border:0.5pt solid #ddd;border-radius:4pt;"/>
+    </div>`:'';
+
+  const fechaReporte=new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
+
+  const win=window.open('','_blank','width=900,height=700');
+  win.document.write(`<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<title>Reporte — ${rec.equipo}</title>
+<style>
+  @page{margin:18mm 20mm 18mm 20mm;size:A4;}
+  body{font-family:'Helvetica Neue',Arial,sans-serif;font-size:10pt;color:#1a1a1a;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12pt;border-bottom:2pt solid #1a1a1a;margin-bottom:18pt;}
+  .header-left{}
+  .report-title{font-size:18pt;font-weight:800;color:#111;letter-spacing:-.02em;margin-bottom:3pt;}
+  .report-sub{font-size:10pt;color:#555;margin-bottom:2pt;}
+  .report-date{font-size:8pt;color:#888;font-family:monospace;}
+  .header-right{text-align:right;}
+  .logo-txt{font-size:11pt;font-weight:700;color:#111;}
+  .logo-sub{font-size:8pt;color:#888;letter-spacing:.08em;text-transform:uppercase;}
+  .badge{display:inline-block;background:#f0f0f0;border:0.5pt solid #ccc;border-radius:3pt;padding:2pt 7pt;font-size:8pt;color:#555;font-family:monospace;margin-right:5pt;margin-bottom:3pt;}
+  h3{page-break-before:auto;}
+  @media print{
+    .no-print{display:none!important;}
+    body{padding:0!important;}
+  }
+</style>
+</head><body>
+<div class="header">
+  <div class="header-left">
+    <div class="report-title">${rec.equipo}</div>
+    <div class="report-sub">${rec.bearingName}</div>
+    <div class="report-date">Reporte generado: ${fechaReporte}</div>
+  </div>
+  <div class="header-right">
+    <div class="logo-txt">Lubricación de Rodamientos</div>
+    <div class="logo-sub">Sistema v6.0 — Tribología Industrial</div>
+  </div>
+</div>
+
+<div style="margin-bottom:14pt;">
+  <span class="badge">Rodamiento: ${rec.bearingName}</span>
+  ${cd.lubQty?`<span class="badge">Grasa: ${cd.lubQty} g</span>`:''}
+  ${cd.intervalo?`<span class="badge">Intervalo: ${(cd.intervalo/24).toFixed(1)} días</span>`:''}
+  <span class="badge">Mediciones: ${rec.mediciones.length}</span>
+  <span class="badge">Eventos lubricación: ${lubEvts.length}</span>
+</div>
+
+${alertaHTML}
+
+<h3 style="font-size:11pt;font-weight:700;color:#111;margin:0 0 8pt;border-bottom:1pt solid #ddd;padding-bottom:5pt;">Datos de cálculo</h3>
+${calcHTML}
+
+${chartSection}
+
+${lubHTML}
+${measHTML}
+${greaseHTML}
+
+<div style="margin-top:20pt;padding-top:8pt;border-top:0.5pt solid #ccc;font-size:7.5pt;color:#aaa;display:flex;justify-content:space-between;">
+  <span>Sistema de Lubricación de Rodamientos v6.0 — Tribología Industrial</span>
+  <span>${fechaReporte}</span>
+</div>
+
+<div class="no-print" style="text-align:center;padding:20px;">
+  <button onclick="window.print()" style="background:#111;color:#fff;border:none;padding:10px 24px;border-radius:6px;font-size:13px;cursor:pointer;margin-right:8px;">
+    Imprimir / Guardar PDF
+  </button>
+  <button onclick="window.close()" style="background:#eee;color:#333;border:none;padding:10px 24px;border-radius:6px;font-size:13px;cursor:pointer;">
+    Cerrar
+  </button>
+</div>
+</body></html>`);
+  win.document.close();
+  setTimeout(()=>win.focus(),200);
+}
+
+
+// ══════════════════════════════════════════════
+//  GREASE DATABASE v2
+//  Fuentes: ISO 6743-9, DIN 51825, SKF General Catalogue,
+//  FAG WL 81115, ExxonMobil/Mobil product datasheets,
+//  Klüber Lubrication engineering handbook,
+//  Shell Lubricants technical data.
+//  NOTA: Los productos listados son ejemplos comerciales.
+//  Siempre verificar ficha técnica actual del fabricante.
+// ══════════════════════════════════════════════
+const GREASE_DB = [
+  {
+    id:'polyurea',
+    familiaTecnica:'Poliurea (base sintética o mineral)',
+    nombreRecomendacion:'Grasa de poliurea para motor eléctrico',
+    espesante:'polyurea',
+    base:'sintética/mineral',
+    nlgi:2,
+    viscosidadISO:100,
+    epAdditive:false,
+    tempMin:-30, tempMax:160,
+    waterRes:2,
+    mecStab:3,
+    ndmMax:600000,
+    aplicacionIdeal:'Motores eléctricos, alta velocidad, rodamientos de bolas, ambientes limpios.',
+    noIdeal:'Alta carga con impactos, ambientes muy contaminados sin sellado adecuado.',
+    productos:[
+      {marca:'ExxonMobil', producto:'Mobil Polyrex EM',            tipo:'equivalente técnico cercano'},
+      {marca:'SKF',        producto:'SKF LGHP 2',                  tipo:'equivalente técnico cercano'},
+      {marca:'Klüber',     producto:'Klüber Asonic GHY 72',        tipo:'verificar ficha técnica'},
+      {marca:'Shell',      producto:'Shell Gadus S3 V100C 2',       tipo:'verificar ficha técnica'},
+      {marca:'OEM',        producto:'Grasa especificada por OEM del motor', tipo:'verificar ficha técnica'},
+    ]
+  },
+  {
+    id:'litio_sintetico_220',
+    familiaTecnica:'Complejo de litio sintético EP, NLGI 2, ISO VG 220',
+    nombreRecomendacion:'Complejo de litio sintético EP ISO VG 220',
+    espesante:'litio_complejo',
+    base:'sintética (PAO)',
+    nlgi:2,
+    viscosidadISO:220,
+    epAdditive:true,
+    tempMin:-40, tempMax:150,
+    waterRes:2,
+    mecStab:4,
+    ndmMax:300000,
+    aplicacionIdeal:'Industria general premium, velocidad media, carga media-alta, reductores, bombas, transportadores.',
+    noIdeal:'Motores eléctricos de alta velocidad (preferir poliurea), muy alta velocidad ndm > 300.000.',
+    productos:[
+      {marca:'ExxonMobil',   producto:'Mobilith SHC 220',              tipo:'equivalente técnico cercano'},
+      {marca:'Shell',        producto:'Shell Gadus S5 V220 2',         tipo:'equivalente técnico cercano'},
+      {marca:'Schaeffler',   producto:'Arcanol LOAD220',                tipo:'equivalente técnico cercano'},
+      {marca:'Klüber',       producto:'Klüberplex BEM 34-132',         tipo:'verificar ficha técnica'},
+      {marca:'SKF',          producto:'SKF LGEP 2',                    tipo:'alternativa funcional'},
+      {marca:'Fuchs',        producto:'Renolit EP 220',                tipo:'alternativa funcional'},
+    ]
+  },
+  {
+    id:'litio_mineral_222',
+    familiaTecnica:'Complejo de litio mineral EP, NLGI 2, ISO VG 220',
+    nombreRecomendacion:'Grasa convencional tipo 222 (mineral EP)',
+    espesante:'litio_complejo',
+    base:'mineral',
+    nlgi:2,
+    viscosidadISO:220,
+    epAdditive:true,
+    tempMin:-20, tempMax:130,
+    waterRes:2,
+    mecStab:3,
+    ndmMax:250000,
+    aplicacionIdeal:'Industria general, costo-beneficio, condiciones estándar sin requerimientos severos de temperatura o agua.',
+    noIdeal:'Alta temperatura sostenida (>120°C), aplicaciones que requieran base sintética, condiciones muy severas.',
+    productos:[
+      {marca:'ExxonMobil', producto:'Mobilgrease XHP 222',            tipo:'equivalente técnico cercano'},
+      {marca:'Shell',      producto:'Shell Gadus S2 V220 2',          tipo:'equivalente técnico cercano'},
+      {marca:'SKF',        producto:'SKF LGEP 2',                     tipo:'alternativa funcional'},
+      {marca:'SKF',        producto:'SKF LGMT 2',                     tipo:'alternativa funcional'},
+      {marca:'Castrol',    producto:'Castrol Spheerol AP 2',          tipo:'alternativa funcional'},
+      {marca:'Fuchs',      producto:'Renolit EP 2',                   tipo:'alternativa funcional'},
+    ]
+  },
+  {
+    id:'litio_sintetico_460',
+    familiaTecnica:'Complejo de litio sintético EP, NLGI 1.5, ISO VG 460',
+    nombreRecomendacion:'Complejo de litio sintético EP ISO VG 460 (alta viscosidad)',
+    espesante:'litio_complejo',
+    base:'sintética (PAO)',
+    nlgi:1.5,
+    viscosidadISO:460,
+    epAdditive:true,
+    tempMin:-30, tempMax:150,
+    waterRes:2,
+    mecStab:4,
+    ndmMax:75000,
+    aplicacionIdeal:'Baja a media velocidad, alta carga, rodamientos grandes, oscilantes, vibración, servicio severo.',
+    noIdeal:'Alta velocidad (ndm > 100.000) por riesgo de calentamiento y batido de grasa.',
+    productos:[
+      {marca:'ExxonMobil', producto:'Mobilith SHC 460',              tipo:'equivalente técnico cercano'},
+      {marca:'Shell',      producto:'Shell Gadus S5 V460 2',         tipo:'equivalente técnico cercano'},
+      {marca:'Schaeffler', producto:'Arcanol LOAD460',                tipo:'equivalente técnico cercano'},
+      {marca:'Klüber',     producto:'Klüber Isoflex NBU 15',         tipo:'verificar ficha técnica'},
+      {marca:'SKF',        producto:'SKF LGEP 2 HV',                 tipo:'alternativa funcional'},
+    ]
+  },
+  {
+    id:'sulfonato_calcio',
+    familiaTecnica:'Sulfonato de calcio complejo EP, NLGI 2',
+    nombreRecomendacion:'Sulfonato de calcio complejo EP (alta resistencia al agua)',
+    espesante:'sulfonato_calcio',
+    base:'mineral o sintética',
+    nlgi:2,
+    viscosidadISO:220,
+    epAdditive:true,
+    tempMin:-20, tempMax:160,
+    waterRes:3,
+    mecStab:4,
+    ndmMax:200000,
+    aplicacionIdeal:'Humedad, lavado frecuente, intemperie, minería, cemento, marino, papeleras, ambiente corrosivo.',
+    noIdeal:'Velocidades muy altas si viscosidad base es elevada. Verificar compatibilidad con grasas previas.',
+    productos:[
+      {marca:'ExxonMobil', producto:'Mobilgrease CM-P',              tipo:'verificar ficha técnica'},
+      {marca:'Shell',      producto:'Shell Gadus S5 V220 2C',        tipo:'verificar ficha técnica'},
+      {marca:'Petro-Canada',producto:'Peerless OG 2',               tipo:'verificar ficha técnica'},
+      {marca:'Klüber',     producto:'Klüberplex BEM 41-141',         tipo:'verificar ficha técnica'},
+      {marca:'Fuchs',      producto:'Cassida Grease RLS 2',          tipo:'verificar ficha técnica'},
+      {marca:'SKF',        producto:'SKF LGHP 2',                    tipo:'alternativa funcional'},
+    ]
+  },
+  {
+    id:'alta_temperatura',
+    familiaTecnica:'Grasa alta temperatura, base sintética, NLGI 1-2',
+    nombreRecomendacion:'Grasa sintética alta temperatura (>150°C)',
+    espesante:'litio_complejo',
+    base:'sintética',
+    nlgi:2,
+    viscosidadISO:220,
+    epAdditive:true,
+    tempMin:-10, tempMax:220,
+    waterRes:1,
+    mecStab:3,
+    ndmMax:200000,
+    aplicacionIdeal:'Hornos, secadores, cadenas de convección, procesos sobre 150°C continuos.',
+    noIdeal:'Ambientes con agua o lavado (baja resistencia), temperatura normal (costosa sin justificación).',
+    productos:[
+      {marca:'Klüber',     producto:'Klüber Isoflex Alltime SL 2',   tipo:'equivalente técnico cercano'},
+      {marca:'ExxonMobil', producto:'Mobilgrease CM-S',               tipo:'verificar ficha técnica'},
+      {marca:'Shell',      producto:'Shell Gadus S3 T150 2',          tipo:'verificar ficha técnica'},
+      {marca:'Dow',        producto:'Molykote Longterm 2 Plus',       tipo:'verificar ficha técnica'},
+      {marca:'SKF',        producto:'SKF LGHB 2',                    tipo:'alternativa funcional'},
+    ]
+  },
+  {
+    id:'multiproposito_litio',
+    familiaTecnica:'Litio simple mineral, NLGI 2, multipropósito',
+    nombreRecomendacion:'Grasa multipropósito de litio NLGI 2',
+    espesante:'litio',
+    base:'mineral',
+    nlgi:2,
+    viscosidadISO:150,
+    epAdditive:false,
+    tempMin:-20, tempMax:120,
+    waterRes:1,
+    mecStab:2,
+    ndmMax:200000,
+    aplicacionIdeal:'Mantenimiento general liviano, taller, condiciones leves, bajo costo.',
+    noIdeal:'Alta carga, alta temperatura sostenida, agua, condiciones severas. No para rodamientos críticos.',
+    productos:[
+      {marca:'ExxonMobil', producto:'Mobilgrease Special',            tipo:'alternativa funcional'},
+      {marca:'Shell',      producto:'Shell Alvania EP 2',             tipo:'alternativa funcional'},
+      {marca:'SKF',        producto:'SKF LGMT 2',                    tipo:'alternativa funcional'},
+      {marca:'Castrol',    producto:'Castrol LMX',                   tipo:'alternativa funcional'},
+      {marca:'Havoline',   producto:'Havoline Grease EP 2',          tipo:'alternativa funcional'},
+    ]
+  }
+];
+
+// Matriz de compatibilidad de espesantes
+// Fuente: Lubrication Engineers Manual, NLGI Spokesman, SKF & FAG bulletins
+const COMPAT_MATRIX = {
+  litio:           {litio:'ok', litio_complejo:'ok',  polyurea:'var', sulfonato_calcio:'var', bentonita:'nok', desconocido:'warn'},
+  litio_complejo:  {litio:'ok', litio_complejo:'ok',  polyurea:'var', sulfonato_calcio:'var', bentonita:'nok', desconocido:'warn'},
+  polyurea:        {litio:'var',litio_complejo:'var',  polyurea:'ok',  sulfonato_calcio:'var', bentonita:'nok', desconocido:'warn'},
+  sulfonato_calcio:{litio:'var',litio_complejo:'var',  polyurea:'var', sulfonato_calcio:'ok',  bentonita:'nok', desconocido:'warn'},
+  bentonita:       {litio:'nok',litio_complejo:'nok',  polyurea:'nok', sulfonato_calcio:'nok', bentonita:'ok',  desconocido:'nok'},
+  desconocido:     {litio:'warn',litio_complejo:'warn',polyurea:'warn',sulfonato_calcio:'warn',bentonita:'nok', desconocido:'warn'},
+};
+
+// ══════════════════════════════════════════════
+//  SPEED CLASSIFICATION
+// ══════════════════════════════════════════════
+function classifySpeed(ndm){
+  if(ndm < 75000)  return 'baja';
+  if(ndm < 200000) return 'media';
+  if(ndm < 350000) return 'alta';
+  return 'muy_alta';
+}
+
+// ══════════════════════════════════════════════
+//  TECHNICAL JUSTIFICATION BUILDER
+// ══════════════════════════════════════════════
+function buildTechnicalJustification(grease, params){
+  const partes = [];
+  const speed = classifySpeed(params.ndm);
+  const tempOp = params.tempC || (params.fTemp===1?70:params.fTemp===0.5?85:110);
+  const fT = calcFT(tempOp);
+
+  // Velocidad
+  if(speed==='baja')       partes.push(`Baja velocidad (n·dm=${Math.round(params.ndm).toLocaleString()} rpm·mm): puede requerirse viscosidad mayor (ISO VG 320–460) para mantener película lubricante adecuada bajo carga.`);
+  else if(speed==='media') partes.push(`Velocidad media (n·dm=${Math.round(params.ndm).toLocaleString()} rpm·mm): rango óptimo para grasas ISO VG 150–220 según carga y temperatura.`);
+  else if(speed==='alta')  partes.push(`Alta velocidad (n·dm=${Math.round(params.ndm).toLocaleString()} rpm·mm): evitar grasas excesivamente viscosas (ISO VG 460) para prevenir calentamiento por batido.`);
+  else                     partes.push(`Velocidad muy alta (n·dm=${Math.round(params.ndm).toLocaleString()} rpm·mm): validar con ficha técnica del fabricante antes de aplicar.`);
+
+  // κ si disponible
+  if(params.nu1){
+    const kappa = grease.viscosidadISO / params.nu1;
+    const kInfo = kappaLabel(kappa);
+    partes.push(`Viscosidad requerida ν₁=${params.nu1.toFixed(1)} mm²/s; esta grasa (ISO VG ${grease.viscosidadISO}) da κ=${kappa.toFixed(2)} — ${kInfo.desc.replace(/[⚠✓ℹ]/g,'').trim()}.`);
+  }
+
+  // Temperatura continua
+  partes.push(`Temperatura de operación ${tempOp}°C (fT=${fT.toFixed(3)}): ${tempOp>120?'requiere grasa sintética de alta temperatura':tempOp>100?'evaluar base sintética PAO/éster':tempOp>80?'temperatura moderada-alta; verificar estabilidad oxidativa':'condición favorable para la mayoría de grasas industriales'}.`);
+
+  // Carga
+  if(params.fCarga===0.4)      partes.push('Alta carga (C/P < 8): exige aditivos EP y película lubricante resistente para evitar contacto metal-metal.');
+  else if(params.fCarga===0.7) partes.push('Carga media (C/P 8–15): permite grasas industriales EP de viscosidad intermedia.');
+  else                         partes.push('Carga baja (C/P ≥ 15): permite grasas de menor viscosidad, siempre que temperatura y ambiente sean favorables.');
+
+  // Ambiente
+  if(params.ambiente==='cemento_mineria') partes.push('Ambiente severo (cemento/minería): exige estabilidad mecánica alta, EP, y relubricación frecuente para purgar partículas abrasivas.');
+  if(params.ambiente==='agua_lavado'||params.ambiente==='humedad'||params.ambiente==='intemperie'||params.aguaLavado) partes.push('Presencia de agua/humedad: requiere resistencia al lavado y protección anticorrosiva — sulfonato de calcio es la referencia para estas condiciones.');
+  if(params.tipoEquipo==='motor_electrico') partes.push('Motor eléctrico: se priorizan bajo ruido, baja fricción, alta resistencia a la oxidación y larga vida; la poliurea es la referencia de la industria para esta aplicación.');
+  if(params.impactos==='altos'||params.impactos==='moderados') partes.push('Impactos presentes: se favorecen grasas EP y de alta viscosidad base para garantizar película en condición dinámica.');
+
+  partes.push(`Esta familia (${grease.nombreRecomendacion}) presenta características compatibles con estas condiciones operativas.`);
+  return partes.join(' ');
+}
+
+// ══════════════════════════════════════════════
+//  COMPAT WARNING BUILDER
+// ══════════════════════════════════════════════
+function buildCompatWarning(grasaAnteriorEsp, grasaNuevaEsp){
+  if(!grasaAnteriorEsp||grasaAnteriorEsp==='desconocido')
+    return 'Grasa anterior desconocida: realizar limpieza o purga controlada antes del cambio. No mezclar grasas sin conocer espesante, aceite base y aditivos.';
+  const compat = COMPAT_MATRIX[grasaAnteriorEsp]?.[grasaNuevaEsp]||'var';
+  if(compat==='ok')  return 'Compatibilidad general aceptable por espesante, pero debe validarse con ficha técnica. La compatibilidad real también depende del aceite base y los aditivos.';
+  if(compat==='var') return 'Compatibilidad variable: no mezclar sin validación. Se recomienda prueba de mezcla, consulta con proveedor o purga controlada.';
+  return 'Incompatibilidad probable: limpiar completamente el alojamiento antes de aplicar la nueva grasa. La mezcla puede causar degradación y falla prematura.';
+}
+
+// ══════════════════════════════════════════════
+//  INFORME TEXT BUILDER
+// ══════════════════════════════════════════════
+function buildInformeText(grease, params){
+  const speed = classifySpeed(params.ndm);
+  const speedLabel = {baja:'baja velocidad',media:'velocidad media',alta:'alta velocidad',muy_alta:'velocidad muy alta'}[speed];
+  const cargaLabel = params.fCarga===0.4?'carga alta (C/P < 8)':params.fCarga===0.7?'carga media (C/P 8–15)':'carga baja (C/P ≥ 15)';
+  const tempOp   = params.tempC || (params.fTemp===1?70:params.fTemp===0.5?85:110);
+  const fT       = calcFT(tempOp);
+  const ambLabel = (params.ambiente||'limpio').replace(/_/g,' ');
+  const ep = grease.epAdditive ? 'con aditivos EP' : 'sin aditivos EP';
+  const kappaStr = params.nu1 ?
+    ` El ratio de viscosidad κ = ISO VG ${grease.viscosidadISO} / ν₁ ${params.nu1.toFixed(1)} mm²/s = ${(grease.viscosidadISO/params.nu1).toFixed(2)} (${kappaLabel(grease.viscosidadISO/params.nu1).desc.replace(/[⚠✓ℹ]/g,'').trim()}).` : '';
+  return `Se recomienda utilizar una grasa de ${grease.familiaTecnica}, consistencia NLGI ${grease.nlgi}, viscosidad de aceite base ISO VG ${grease.viscosidadISO} y ${ep}, debido a que el rodamiento opera bajo ${speedLabel} (n·dm=${Math.round(params.ndm).toLocaleString()} rpm·mm), ${cargaLabel}, temperatura real de ${tempOp}°C (factor fT=${fT.toFixed(3)}) y ambiente de ${ambLabel}.${kappaStr} Esta selección busca garantizar una película lubricante adecuada en régimen elastohidrodinámico, reducir desgaste, proteger contra corrosión y contaminación, y mantener estabilidad mecánica en las condiciones de operación identificadas. Antes de cambiar desde la grasa anterior (${params.grasaAnteriorEsp.replace(/_/g,' ')}), se debe validar compatibilidad o realizar purga controlada. La selección final debe validarse con ficha técnica del fabricante, recomendación OEM y condiciones reales de operación.`;
+}
+
+// ══════════════════════════════════════════════
+//  NLGI AUTOMÁTICO
+//  Selección basada en velocidad, temperatura, vibración
+//  Fuente: NLGI Grease Production Survey, SKF Bearing Maintenance Handbook
+// ══════════════════════════════════════════════
+function calcNLGIRecomendado(ndm, tempC, fVib){
+  const speed = classifySpeed(ndm);
+  const vibAlta = fVib <= 0.6;
+  if(speed === 'muy_alta') return 1;           // muy alta vel → NLGI 1 (menos resistencia al flujo)
+  if(speed === 'alta')     return vibAlta ? 2 : 1;
+  if(speed === 'media')    return 2;            // NLGI 2 universal para velocidad media
+  // Baja velocidad: carga y temp definen
+  if(tempC > 100)          return 2;           // alta temp → evitar NLGI 3 (puede endurecerse más)
+  if(vibAlta)              return 3;           // baja vel + vibración → NLGI 3 retiene mejor
+  return 2;
+}
+
+// ══════════════════════════════════════════════
+//  GREASE SCORING ENGINE v3
+//  Ponderación: κ/viscosidad 25% | carga+impactos 20% | temp 15%
+//  ambiente/agua 15% | tipo rod+equipo 10%
+//  compat anterior 10% | objetivo 3% | NLGI 2%
+//  Fuente: metodología basada en SKF General Catalogue §3, FAG WL 81115,
+//  Klüber Lubrication Engineering Handbook, ISO 15243
+// ══════════════════════════════════════════════
+function scoreGrease(grease, params){
+  const {ndm, fCarga, fTemp, fCont, tipoRod, tipoEquipo, ambiente,
+         objetivo, metodApl, aguaLavado, grasaAnteriorEsp, impactos,
+         tempC, nu1} = params;
+  let score = 0;
+  const alerts = [];
+  const speed = classifySpeed(ndm);
+
+  // ── 1. VISCOSIDAD / κ (kappa) EHD — 25% ──
+  // Si tenemos nu1 calculado, usamos κ = ν_grasa / nu1
+  // Si no, caemos al modelo anterior por ndm
+  const viscScore = (()=>{
+    if(nu1 && nu1 > 0){
+      // Viscosidad de la grasa a 40°C ≈ ISO VG (por definición ISO VG es a 40°C)
+      const nuGrasa = grease.viscosidadISO;
+      const kappa = nuGrasa / nu1;
+
+      let s = 0;
+      if(kappa < 0.4){
+        alerts.push({type:'danger', msg:`κ = ${kappa.toFixed(2)} — Lubricación MUY DEFICIENTE. Viscosidad ISO VG ${nuGrasa} insuficiente (ν₁ req. = ${nu1.toFixed(0)} mm²/s). Riesgo de contacto metal-metal.`});
+        s = 0;
+      } else if(kappa < 1.0){
+        alerts.push({type:'warn', msg:`κ = ${kappa.toFixed(2)} — Lubricación deficiente. Película elastohidrodinámica incompleta. Considerar ISO VG más alta.`});
+        s = Math.round(8 + kappa * 7); // 8-14 pts
+      } else if(kappa <= 2.0){
+        s = 25; // ideal
+      } else if(kappa <= 4.0){
+        s = 22; // muy bueno
+      } else {
+        alerts.push({type:'warn', msg:`κ = ${kappa.toFixed(2)} — Exceso de viscosidad. Posible pérdida de potencia por batido (churning). Evaluar ISO VG menor.`});
+        s = Math.max(10, Math.round(22 - (kappa - 4) * 3));
+      }
+      // Guardar info de kappa para mostrar en UI
+      grease._kappa = kappa;
+      return Math.min(25, Math.max(0, s));
+    }
+
+    // Fallback: modelo por ndm (sin nu1 calculada)
+    if(!grease.ndmMax || grease.ndmMax === 0) return 15;
+    if(ndm > grease.ndmMax){
+      alerts.push({type:'danger', msg:`n·dm=${Math.round(ndm).toLocaleString()} supera el límite de esta familia (${grease.ndmMax.toLocaleString()}). Riesgo de sobretemperatura.`});
+      return 0;
+    }
+    if(grease.viscosidadISO >= 460 && (speed==='alta'||speed==='muy_alta')){
+      alerts.push({type:'warn', msg:`ISO VG ${grease.viscosidadISO} no recomendable para alta velocidad. Riesgo de calentamiento por batido.`});
+      return Math.max(0, Math.round((1 - ndm/grease.ndmMax) * 15));
+    }
+    const ratio = ndm / grease.ndmMax;
+    if(ratio < 0.15) return 12;
+    if(ratio < 0.4)  return 22;
+    if(ratio < 0.7)  return 20;
+    if(ratio < 0.9)  return 15;
+    return 10;
+  })();
+  score += viscScore;
+
+  // ── 2. CARGA + IMPACTOS — 20% ──
+  const cargaScore = (()=>{
+    let s = 0;
+    if(fCarga===0.4){ // alta: C/P < 8
+      if(grease.epAdditive && grease.viscosidadISO >= 220) s += 14;
+      else if(grease.epAdditive) s += 10;
+      else{ s += 3; alerts.push({type:'warn', msg:'Sin EP: insuficiente para alta carga (C/P < 8). Riesgo de desgaste acelerado.'}); }
+    } else if(fCarga===0.7){ // media: C/P 8-15
+      if(grease.epAdditive) s += 14; else s += 11;
+    } else { s += 14; } // baja: C/P ≥ 15
+
+    if(impactos==='altos'){
+      if(grease.epAdditive && grease.viscosidadISO >= 220) s += 6;
+      else if(grease.epAdditive) s += 4;
+      else{ s += 1; alerts.push({type:'danger', msg:'Impactos altos: se requiere grasa EP ≥ ISO VG 220. Riesgo de falso brinelado y ruptura de película.'}); }
+    } else if(impactos==='moderados'){
+      if(grease.epAdditive) s += 6; else { s += 3; alerts.push({type:'warn', msg:'Impactos moderados: preferir grasa con aditivos EP.'}); }
+    } else { s += 6; }
+
+    if(speed==='baja' && fCarga===0.4 && grease.viscosidadISO >= 460) s = Math.min(20, s + 2);
+    return Math.min(20, s);
+  })();
+  score += cargaScore;
+
+  // ── 3. TEMPERATURA continua — 15% ──
+  const tempScore = (()=>{
+    const tempOp = tempC || (fTemp===1 ? 70 : fTemp===0.5 ? 85 : 110);
+    if(tempOp > grease.tempMax){
+      alerts.push({type:'danger', msg:`Temperatura operativa (${tempOp}°C) excede el límite de esta grasa (${grease.tempMax}°C). No recomendada — falla segura de lubricación.`});
+      return 0;
+    }
+    if(tempOp < grease.tempMin){
+      alerts.push({type:'warn', msg:`Temperatura (${tempOp}°C) por debajo del mínimo (${grease.tempMin}°C). Puede haber problemas de arranque.`});
+      return 5;
+    }
+    const margen = grease.tempMax - tempOp;
+    // Puntaje proporcional al margen térmico disponible
+    if(margen >= 100) return 15;
+    if(margen >= 70)  return 14;
+    if(margen >= 50)  return 12;
+    if(margen >= 30)  return 9;
+    if(margen >= 15)  return 6;
+    return 3;
+  })();
+  score += tempScore;
+
+  // ── 4. AMBIENTE / AGUA — 15% ──
+  const ambScore = (()=>{
+    let s = 0;
+    const hayAgua = aguaLavado || ambiente==='agua_lavado' || ambiente==='humedad' || ambiente==='intemperie';
+    if(hayAgua){
+      if(grease.waterRes===3)       s = 15;
+      else if(grease.waterRes===2){ s = 9; alerts.push({type:'warn', msg:'Resistencia media al agua: evaluar sulfonato de calcio para lavado frecuente.'}); }
+      else{                         s = 2; alerts.push({type:'danger', msg:'Baja resistencia al agua: no recomendada con lavado, humedad o inmersión.'}); }
+    } else if(ambiente==='cemento_mineria'){
+      if(grease.mecStab >= 4 && grease.epAdditive)  s = 15;
+      else if(grease.epAdditive){ s = 11; alerts.push({type:'warn', msg:'Cemento/minería: preferir estabilidad mecánica alta (4/4).'}); }
+      else{ s = 4; alerts.push({type:'danger', msg:'Sin EP y baja estabilidad mecánica: no apta para cemento/minería.'}); }
+    } else if(ambiente==='quimico'){
+      s = 9; alerts.push({type:'info', msg:'Ambiente químico: validar compatibilidad específica con proveedor y OEM.'}); }
+    else if(fCont===0.2){ // alta contaminación
+      if(grease.mecStab>=4 && grease.epAdditive) s = 14;
+      else if(grease.epAdditive) s = 11;
+      else{ s = 5; alerts.push({type:'warn', msg:'Alta contaminación: preferir grasa EP con estabilidad mecánica alta.'}); }
+    } else if(fCont===0.5){ s = 13; }
+    else { s = 15; }
+    return s;
+  })();
+  score += ambScore;
+
+  // ── 5. TIPO RODAMIENTO + EQUIPO — 10% ──
+  const tipoScore = (()=>{
+    let s = 7;
+    if(tipoEquipo==='motor_electrico'){
+      if(grease.id==='polyurea')               s = 10;
+      else if(grease.id==='litio_sintetico_220') s = 8;
+      else if(grease.viscosidadISO >= 460){ s = 3; alerts.push({type:'warn', msg:'Motor eléctrico: ISO VG 460 no recomendada. Priorizar poliurea o litio complejo ISO VG 100–220.'}); }
+      else s = 6;
+    } else if(tipoEquipo==='cemento_mineria'){
+      if(grease.epAdditive && grease.mecStab>=4) s = 10;
+      else if(grease.epAdditive) s = 8; else s = 3;
+    } else if(tipoEquipo==='alta_temperatura'){
+      if(grease.id==='alta_temperatura') s = 10;
+      else if(grease.tempMax >= 180) s = 9; else s = 5;
+    } else if(tipoEquipo==='agua_exterior'){
+      if(grease.id==='sulfonato_calcio') s = 10;
+      else if(grease.waterRes===3) s = 9;
+      else if(grease.waterRes===2) s = 6; else s = 2;
+    }
+    // Ajuste por tipo de rodamiento
+    const esRodillos = tipoRod.includes('rodillo') || tipoRod === 'agujas' || tipoRod === 'rodillos';
+    const esBolas    = tipoRod.includes('bolas') || tipoRod === 'bolas';
+    if(esRodillos && grease.viscosidadISO >= 220) s = Math.min(s + 1, 10);
+    if(esBolas    && grease.id==='polyurea')       s = Math.min(s + 1, 10);
+    if(tipoRod === 'rodillos_conicos' && !grease.epAdditive){
+      alerts.push({type:'warn', msg:'Rodillos cónicos: alta presión de contacto. Se recomienda grasa EP.'});
+    }
+    return Math.max(0, Math.min(10, s));
+  })();
+  score += tipoScore;
+
+  // ── 6. COMPATIBILIDAD GRASA ANTERIOR — 10% ──
+  const compatScore = (()=>{
+    if(!grasaAnteriorEsp || grasaAnteriorEsp==='desconocido'){
+      alerts.push({type:'warn', msg:'Grasa anterior desconocida: limpiar o purgar antes del cambio.'});
+      return 6;
+    }
+    const compat = COMPAT_MATRIX[grasaAnteriorEsp]?.[grease.espesante] || 'var';
+    if(compat==='ok')  return 10;
+    if(compat==='var'){ alerts.push({type:'warn', msg:`Compatibilidad variable (${grasaAnteriorEsp.replace(/_/g,' ')} → ${grease.espesante.replace(/_/g,' ')}). Validar con proveedor o purgar.`}); return 5; }
+    alerts.push({type:'danger', msg:`Incompatibilidad entre ${grasaAnteriorEsp.replace(/_/g,' ')} y ${grease.espesante.replace(/_/g,' ')}. Limpiar completamente antes de aplicar.`});
+    return 0;
+  })();
+  score += compatScore;
+
+  // ── 7. NLGI AUTOMÁTICO — 5% ──
+  const nlgiScore = (()=>{
+    const nlgiRec = calcNLGIRecomendado(ndm, tempC || 70, params.fVib || gf('vib-group'));
+    const diff = Math.abs(grease.nlgi - nlgiRec);
+    if(diff === 0)   return 5;
+    if(diff <= 0.5)  return 4;
+    if(diff <= 1)    return 2;
+    return 0;
+  })();
+  score += nlgiScore;
+
+  // ── 8. OBJETIVO — 3% ──
+  const objScore = (()=>{
+    if(objetivo==='mayor_vida'){
+      return grease.base.includes('sintética') ? 3 : 1;
+    }
+    if(objetivo==='menor_costo'){
+      const leve = fCarga===1 && (tempC||70) <= 80 && !aguaLavado && ambiente!=='cemento_mineria';
+      if((grease.id==='litio_mineral_222'||grease.id==='multiproposito_litio') && leve) return 3;
+      if(grease.id==='litio_mineral_222'||grease.id==='multiproposito_litio') return 2;
+      return 1;
+    }
+    if(objetivo==='resistencia_agua'){
+      if(grease.id==='sulfonato_calcio') return 3;
+      return grease.waterRes >= 2 ? 2 : 0;
+    }
+    return 2; // equilibrio
+  })();
+  score += objScore;
+
+  // ── 9. MÉTODO APLICACIÓN — 2% ──
+  const aplScore = (()=>{
+    if(metodApl==='engrasador_automatico'){
+      return (grease.nlgi <= 2 && grease.mecStab >= 3) ? 2 : 1;
+    }
+    return 2;
+  })();
+  score += aplScore;
+
+  // Info de kappa para mostrar en panel
+  const kappaInfo = nu1 ? {
+    nu1: nu1.toFixed(1),
+    nuGrasa: grease.viscosidadISO,
+    kappa: grease.viscosidadISO / nu1,
+    label: kappaLabel(grease.viscosidadISO / nu1),
+  } : null;
+
+  return {
+    score: Math.round(Math.min(100, Math.max(0, score))),
+    alerts,
+    kappaInfo,
+  };
+}
+
+// ══════════════════════════════════════════════
+//  GREASE PANEL BUILDER v2
+// ══════════════════════════════════════════════
+function buildGreasePanel(rec){
+  const cd = rec.calcData || {};
+  const ga = rec.greaseAnalysis || null;
+  const speed = cd.ndm ? classifySpeed(cd.ndm) : null;
+  const speedLabel = speed ? {baja:'🐢 Baja',media:'⚙ Media',alta:'⚡ Alta',muy_alta:'🚀 Muy alta'}[speed] : '—';
+  const nlgiRec = cd.ndm ? calcNLGIRecomendado(cd.ndm, cd.tempC || 70, cd.factors?.vib || 1) : null;
+
+  const contextPills = `
+    <div class="grease-context-pills">
+      ${cd.ndm     ? `<span class="gp">n·dm = ${Math.round(cd.ndm).toLocaleString()} rpm·mm</span>` : ''}
+      ${cd.ndm     ? `<span class="gp">Velocidad: ${speedLabel}</span>` : ''}
+      ${cd.tempC   ? `<span class="gp" style="color:${cd.tempC>100?'var(--red)':cd.tempC>80?'var(--yellow)':'var(--green)'};">T = ${cd.tempC}°C · fT = ${calcFT(cd.tempC).toFixed(3)}</span>` : ''}
+      ${cd.nu1     ? `<span class="gp" style="color:var(--blue);">ν₁ req. = ${cd.nu1.toFixed(1)} mm²/s</span>` : ''}
+      ${nlgiRec    ? `<span class="gp" style="color:var(--purple);">NLGI recom.: ${nlgiRec}</span>` : ''}
+      ${cd.lubQty  ? `<span class="gp">Grasa: ${cd.lubQty} g</span>` : ''}
+      ${cd.intervalo ? `<span class="gp">Intervalo: ${(cd.intervalo/24).toFixed(1)} días</span>` : ''}
+    </div>`;
+
+  if(!ga){
+    return `
+    <div class="grease-inputs">
+      <div class="grease-context">Datos del cálculo automático</div>
+      ${contextPills}
+      ${!cd.ndm ? `<div class="gr-empty" style="padding:14px 0 8px;">⚠ Complete primero el cálculo de relubricación (paso 3) para obtener n·dm y ν₁ requerida.</div>` : ''}
+      <div class="grease-context" style="margin-top:14px;">Parámetros de selección</div>
+      <div class="g2" style="margin-bottom:10px;">
+        <div class="field">
+          <label>Tipo de equipo</label>
+          <div class="sel-wrap"><select id="ga-equipo-${rec.id}">
+            <option value="industrial_general">Industrial general</option>
+            <option value="motor_electrico">Motor eléctrico</option>
+            <option value="cemento_mineria">Cemento / Minería / Polvo severo</option>
+            <option value="alta_temperatura">Alta temperatura (horno, secador)</option>
+            <option value="agua_exterior">Agua / Exterior / Marino</option>
+          </select></div>
+        </div>
+        <div class="field">
+          <label>Ambiente de trabajo</label>
+          <div class="sel-wrap"><select id="ga-ambiente-${rec.id}">
+            <option value="limpio">Limpio</option>
+            <option value="polvo_moderado">Polvo moderado</option>
+            <option value="cemento_mineria">Cemento / Minería / Polvo severo</option>
+            <option value="humedad">Humedad</option>
+            <option value="agua_lavado">Agua directa o lavado</option>
+            <option value="intemperie">Intemperie</option>
+            <option value="quimico">Ambiente químico</option>
+          </select></div>
+        </div>
+      </div>
+      <div class="g2" style="margin-bottom:10px;">
+        <div class="field">
+          <label>Objetivo principal</label>
+          <div class="sel-wrap"><select id="ga-objetivo-${rec.id}">
+            <option value="equilibrio">Equilibrio rendimiento/costo</option>
+            <option value="mayor_vida">Mayor vida útil</option>
+            <option value="menor_costo">Menor costo</option>
+            <option value="resistencia_agua">Resistencia al agua</option>
+          </select></div>
+        </div>
+        <div class="field">
+          <label>Método de aplicación</label>
+          <div class="sel-wrap"><select id="ga-metod-${rec.id}">
+            <option value="manual_engrasador">Manual con engrasador</option>
+            <option value="engrasador_automatico">Engrasador automático</option>
+            <option value="apertura_tapa">Apertura de tapa / empaque</option>
+          </select></div>
+        </div>
+      </div>
+      <div class="g2" style="margin-bottom:10px;">
+        <div class="field">
+          <label>Grasa actual / anterior (espesante)</label>
+          <div class="sel-wrap"><select id="ga-anterior-${rec.id}">
+            <option value="desconocido">Desconocida</option>
+            <option value="litio">Litio simple</option>
+            <option value="litio_complejo">Complejo de litio</option>
+            <option value="polyurea">Poliurea</option>
+            <option value="sulfonato_calcio">Sulfonato de calcio</option>
+            <option value="bentonita">Bentonita / Arcilla</option>
+          </select></div>
+        </div>
+        <div class="field">
+          <label>Impactos / choques</label>
+          <div class="sel-wrap"><select id="ga-impactos-${rec.id}">
+            <option value="no">No</option>
+            <option value="moderados">Sí, moderados</option>
+            <option value="altos">Sí, altos</option>
+          </select></div>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>¿Presencia de agua o lavado frecuente?</label>
+        <div class="tg">
+          <div class="tb active" data-val="no" onclick="toggleAguaBtn(this,${rec.id})">No<span class="tv">Ambiente seco</span></div>
+          <div class="tb"       data-val="si"  onclick="toggleAguaBtn(this,${rec.id})">Sí<span class="tv">Agua / Lavado</span></div>
+        </div>
+      </div>
+      <input type="hidden" id="ga-agua-${rec.id}" value="no">
+      <div style="background:rgba(167,139,250,.07);border:1px solid rgba(167,139,250,.2);border-radius:var(--r2);padding:10px 13px;font-size:11px;color:var(--text3);line-height:1.7;margin-bottom:12px;">
+        <span style="font-family:var(--mono);font-size:9px;color:var(--purple);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:3px;">Nota técnica</span>
+        La selección automática de grasa usa scoring ponderado por κ (EHD), temperatura continua, carga, ambiente, tipo de rodamiento, compatibilidad y NLGI. La selección final debe validarse con ficha técnica del fabricante, recomendación OEM y condiciones reales de operación.
+      </div>
+      <button class="btn btn-analyze" onclick="runGreaseAnalysis(${rec.id})">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+        Analizar y recomendar grasa
+      </button>
+    </div>`;
+  }
+
+  // ── Render results ──
+  const top3 = ga.ranking.slice(0,3);
+  const rankClass = ['rank-1','rank-2','rank-3'];
+  const rankLabel = ['🥇','🥈','🥉'];
+
+  const tipoBadge = (tipo) => {
+    if(tipo==='equivalente técnico cercano') return 'background:rgba(62,207,142,.12);color:var(--green);border:1px solid rgba(62,207,142,.25);';
+    if(tipo==='alternativa funcional')       return 'background:rgba(74,158,255,.1);color:var(--blue);border:1px solid rgba(74,158,255,.2);';
+    if(tipo==='verificar ficha técnica')     return 'background:rgba(251,191,36,.1);color:var(--yellow);border:1px solid rgba(251,191,36,.2);';
+    return 'background:var(--red-dim);color:var(--red);border:1px solid rgba(245,101,101,.2);';
+  };
+
+  const kappaBarColor = (k) => {
+    if(k < 0.4) return 'var(--red)';
+    if(k < 1.0) return 'var(--yellow)';
+    if(k <= 4.0) return 'var(--green)';
+    return 'var(--yellow)';
+  };
+
+  const rankHTML = top3.map((item, i) => {
+    const justif = buildTechnicalJustification(item.grease, ga.params);
+    const informeText = i === 0 ? buildInformeText(item.grease, ga.params) : '';
+    const kinfo = item.kappaInfo;
+    const kappaHTML = kinfo ? `
+      <div style="background:var(--bg4);border:1px solid var(--border);border-radius:var(--r2);padding:9px 12px;margin-bottom:2px;">
+        <div style="font-family:var(--mono);font-size:8.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;">Régimen Elastohidrodinámico (EHD) — κ = ν/ν₁</div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="font-family:var(--mono);">
+            <span style="font-size:11px;color:var(--text3);">ν₁ req.:</span>
+            <span style="font-size:13px;font-weight:600;color:var(--blue);margin-left:4px;">${kinfo.nu1} mm²/s</span>
+          </div>
+          <div style="font-family:var(--mono);">
+            <span style="font-size:11px;color:var(--text3);">ν grasa:</span>
+            <span style="font-size:13px;font-weight:600;color:var(--text);margin-left:4px;">ISO VG ${kinfo.nuGrasa}</span>
+          </div>
+          <div style="font-family:var(--mono);">
+            <span style="font-size:11px;color:var(--text3);">κ:</span>
+            <span style="font-size:15px;font-weight:700;color:${kappaBarColor(kinfo.kappa)};margin-left:4px;">${kinfo.kappa.toFixed(2)}</span>
+          </div>
+        </div>
+        <div style="font-size:10.5px;margin-top:5px;color:${kappaBarColor(kinfo.kappa)};">${kinfo.label.desc}</div>
+        <div style="height:5px;background:var(--bg3);border-radius:3px;margin-top:6px;overflow:hidden;">
+          <div style="height:100%;width:${Math.min(100, (kinfo.kappa/5)*100)}%;background:${kappaBarColor(kinfo.kappa)};border-radius:3px;transition:width .6s;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:8px;color:var(--text3);margin-top:2px;">
+          <span>κ &lt;1 deficiente</span><span>κ 1–4 ideal EHD</span><span>κ &gt;4 exceso</span>
+        </div>
+      </div>` : '';
+
+    return `
+    <div class="gr-item ${rankClass[i]}">
+      <div class="gr-header">
+        <div class="gr-rank-badge">${rankLabel[i]}</div>
+        <div class="gr-name">
+          <div class="gr-family">${item.grease.familiaTecnica}</div>
+          <div class="gr-spec">NLGI ${item.grease.nlgi} · ISO VG ${item.grease.viscosidadISO} · ${item.grease.base} · ${item.grease.espesante.replace(/_/g,' ')} · ${item.grease.epAdditive?'EP':'Sin EP'}</div>
+        </div>
+        <div class="gr-score-wrap">
+          <div class="gr-score">${item.score}</div>
+          <div class="gr-score-label">/100 pts</div>
+          <div class="gr-score-bar"><div class="gr-score-fill" style="width:${item.score}%"></div></div>
+        </div>
+      </div>
+      <div class="gr-body">
+        ${kappaHTML}
+        <div>
+          <div class="gr-section-title">Justificación técnica</div>
+          <div class="gr-justif">${justif}</div>
+        </div>
+        <div>
+          <div class="gr-section-title">Aplicación ideal</div>
+          <div class="gr-justif" style="color:var(--text3);">${item.grease.aplicacionIdeal}</div>
+        </div>
+        <div>
+          <div class="gr-section-title">No ideal para</div>
+          <div class="gr-justif" style="color:var(--red);font-size:11px;">${item.grease.noIdeal}</div>
+        </div>
+        <div>
+          <div class="gr-section-title">Productos comerciales de referencia</div>
+          <div class="gr-brands" style="flex-direction:column;gap:4px;">
+            ${item.grease.productos.map(p=>`
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="gr-brand" style="min-width:90px;">${p.marca}</span>
+                <span style="font-size:12px;color:var(--text2);">${p.producto}</span>
+                <span style="font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:10px;${tipoBadge(p.tipo)}">${p.tipo}</span>
+              </div>`).join('')}
+          </div>
+        </div>
+        ${item.alerts.length?`<div>
+          <div class="gr-section-title">Alertas específicas</div>
+          <div class="gr-alerts">${item.alerts.map(a=>`<div class="gr-alert ${a.type}">⚠ ${a.msg}</div>`).join('')}</div>
+        </div>`:''}
+        ${ga.compatWarning&&i===0?`<div class="gr-compat" style="margin-top:4px;">🔄 ${ga.compatWarning}</div>`:''}
+        ${informeText?`<div>
+          <div class="gr-section-title" style="color:var(--purple);">Recomendación para informe</div>
+          <div style="font-size:11px;color:var(--text2);line-height:1.75;padding:10px 12px;background:rgba(167,139,250,.06);border:1px solid rgba(167,139,250,.15);border-radius:var(--r2);">${informeText}</div>
+        </div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  const generalAlerts = ga.generalAlerts.map(a=>`<div class="gr-alert ${a.type}" style="margin-bottom:6px;">⚠ ${a.msg}</div>`).join('');
+  const speedNote = `<div style="font-size:10px;color:var(--text3);font-family:var(--mono);padding:7px 10px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--border);margin-bottom:10px;">ℹ Scoring v3: κ EHD (25%) · Carga (20%) · Temp. continua (15%) · Ambiente (15%) · Tipo rodamiento (10%) · Compatibilidad (10%) · NLGI (5%) · Objetivo+Método (5%)</div>`;
+
+  return `
+  <div class="grease-inputs">
+    <div class="grease-context">Parámetros analizados</div>
+    ${contextPills}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+      <span class="gp">Equipo: ${ga.params.tipoEquipo.replace(/_/g,' ')}</span>
+      <span class="gp">Ambiente: ${(ga.params.ambiente||'limpio').replace(/_/g,' ')}</span>
+      <span class="gp">Objetivo: ${ga.params.objetivo.replace(/_/g,' ')}</span>
+      <span class="gp">Anterior: ${ga.params.grasaAnteriorEsp.replace(/_/g,' ')}</span>
+      <span class="gp">Impactos: ${ga.params.impactos||'no'}</span>
+      ${ga.params.aguaLavado?'<span class="gp" style="color:var(--blue);border-color:rgba(74,158,255,.3);">💧 Agua/lavado</span>':''}
+    </div>
+    ${generalAlerts}
+    <button class="btn btn-ghost btn-sm" onclick="clearGreaseAnalysis(${rec.id})" style="margin-top:10px;font-size:11px;">↩ Recalcular con otros parámetros</button>
+  </div>
+  <div class="grease-rank">
+    ${speedNote}
+    ${rankHTML}
+  </div>`;
+}
+
+function toggleAguaBtn(el, recId){
+  document.querySelectorAll(`#panel-grasa-${recId} .field .tg .tb`).forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(`ga-agua-${recId}`).value = el.dataset.val;
+}
+
+// Helper: extract stored factor from calcData, fall back to wizard toggles
+// Backward-compatible: supports both old discrete temp and new continuous temp
+function extractFactorFromRec(rec, type){
+  const cd = rec.calcData || {};
+  if(cd.factors && cd.factors[type] != null) return cd.factors[type];
+  // Legacy fallback for old records that used temp-group toggle
+  if(type === 'temp'){
+    // If continuous tempC is stored, use that
+    if(cd.tempC != null) return calcFT(cd.tempC);
+    // Otherwise fall back to wizard toggle (old records)
+    const el = document.querySelector(`#temp-group .tb.active`);
+    return el ? parseFloat(el.dataset.val) : 1;
+  }
+  const el = document.querySelector(`#${type}-group .tb.active`);
+  return el ? parseFloat(el.dataset.val) : 1;
+}
+
+function runGreaseAnalysis(recId){
+  const rec = records.find(r=>r.id===recId);
+  if(!rec) return;
+  const cd = rec.calcData || {};
+  if(!cd.ndm && !rec.calcData){
+    showToast('Primero guarde un registro desde Cálculos.');
+    return;
+  }
+
+  const fTemp = extractFactorFromRec(rec,'temp');
+
+  const params = {
+    ndm:              cd.ndm || 50000,
+    fCarga:           extractFactorFromRec(rec,'carga'),
+    fTemp:            fTemp,
+    fCont:            extractFactorFromRec(rec,'cont'),
+    tempC:            cd.tempC != null ? cd.tempC : (fTemp===1?70 : fTemp===0.5?85 : 110),
+    nu1:              cd.nu1  || null,
+    tipoRod:          cd.tipoRod || cd.bearingType || 'bolas',
+    tipoEquipo:       document.getElementById(`ga-equipo-${recId}`)?.value    || 'industrial_general',
+    ambiente:         document.getElementById(`ga-ambiente-${recId}`)?.value  || 'limpio',
+    objetivo:         document.getElementById(`ga-objetivo-${recId}`)?.value  || 'equilibrio',
+    grasaAnteriorEsp: document.getElementById(`ga-anterior-${recId}`)?.value  || 'desconocido',
+    metodApl:         document.getElementById(`ga-metod-${recId}`)?.value     || 'manual_engrasador',
+    impactos:         document.getElementById(`ga-impactos-${recId}`)?.value  || 'no',
+    aguaLavado:       document.getElementById(`ga-agua-${recId}`)?.value === 'si',
+  };
+
+  const scored = GREASE_DB.map(g=>{
+    const {score, alerts, kappaInfo} = scoreGrease(g, params);
+    return {grease:g, score, alerts, kappaInfo};
+  }).sort((a,b)=>b.score-a.score);
+
+  // General alerts
+  const generalAlerts = [];
+  const speed = classifySpeed(params.ndm);
+  if(speed==='muy_alta') generalAlerts.push({type:'warn',msg:`Velocidad muy alta (n·dm=${Math.round(params.ndm).toLocaleString()}). Validar selección de grasa con ficha técnica del fabricante y recomendación OEM.`});
+  if(speed==='alta'&&scored[0]?.grease.viscosidadISO>=460) generalAlerts.push({type:'warn',msg:'Alta velocidad: ISO VG 460 no es primera opción. Riesgo de calentamiento por batido de grasa.'});
+  if(speed==='baja'&&params.fCarga===0.4) generalAlerts.push({type:'info',msg:'Baja velocidad + alta carga: evaluar ISO VG 460 o grasa heavy duty EP para garantizar película lubricante.'});
+  if(params.tipoEquipo==='motor_electrico') generalAlerts.push({type:'info',msg:'Motor eléctrico: priorizar poliurea o grasa específica para motor. Evitar grasas EP pesadas salvo indicación OEM.'});
+  if(params.ambiente==='cemento_mineria') generalAlerts.push({type:'warn',msg:'Polvo abrasivo: revisar sellos y relubricar frecuentemente para purgar contaminantes. La grasa no reemplaza un sello deficiente.'});
+  if(params.aguaLavado||params.ambiente==='agua_lavado') generalAlerts.push({type:'info',msg:'Presencia de agua: priorizar sulfonato de calcio o grasa con alta resistencia al lavado. Validar protección anticorrosiva.'});
+  if(params.grasaAnteriorEsp==='desconocido') generalAlerts.push({type:'warn',msg:'Grasa anterior desconocida: limpiar o purgar antes de aplicar nueva grasa. No mezclar sin validar compatibilidad.'});
+  if(params.tempC > 100) generalAlerts.push({type:'warn',msg:`Temperatura ${params.tempC}°C: vida de grasa reducida significativamente (fT=${calcFT(params.tempC).toFixed(3)}). Evaluar base sintética PAO/éster.`});
+  if(params.nu1) generalAlerts.push({type:'info',msg:`Viscosidad requerida calculada: ν₁ = ${params.nu1.toFixed(1)} mm²/s (a 40°C). Compare con la viscosidad ISO VG de la grasa seleccionada para verificar κ = ν/ν₁.`});
+  generalAlerts.push({type:'info',msg:'Exceso de grasa: puede causar aumento de temperatura, batido, daño en sellos y mayor consumo de energía. Aplicar la cantidad calculada.'});
+
+  const compatWarning = buildCompatWarning(params.grasaAnteriorEsp, scored[0]?.grease.espesante || '');
+  rec.greaseAnalysis = { ranking: scored, params, generalAlerts, compatWarning };
+  schedulePush();
+  refreshCardBody(recId);
+  setTimeout(()=>switchCardTab(recId,'grasa'), 50);
+}
+
+function clearGreaseAnalysis(recId){
+  const rec = records.find(r=>r.id===recId);
+  if(!rec) return;
+  rec.greaseAnalysis = null;
+  schedulePush();
+  refreshCardBody(recId);
+  setTimeout(()=>switchCardTab(recId,'grasa'), 50);
+}
+
+// ══════════════════════════════════════════════
+//  REPORTE PANEL (tab 3)
+// ══════════════════════════════════════════════
+function buildReportePanel(rec){
+  const ga = rec.greaseAnalysis;
+  const grasaTop = ga ? ga.ranking[0] : null;
+  return `
+  <div style="padding:20px 18px;display:flex;flex-direction:column;gap:12px;">
+    <div style="font-size:13px;color:var(--text2);line-height:1.7;">
+      Genera un PDF completo de este registro con gráfica de juego radial, historial de mediciones,
+      eventos de lubricación, datos de cálculo${grasaTop?' y recomendación de grasa':''}.
+    </div>
+    ${grasaTop?`
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:12px 14px;">
+      <div style="font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;">Grasa recomendada (incluida en reporte)</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;">${grasaTop.grease.familiaTecnica||grasaTop.grease.familia||""}</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text3);">NLGI ${grasaTop.grease.nlgi} · ISO VG ${grasaTop.grease.viscosidadISO} · ${grasaTop.grease.base} · Puntaje: ${grasaTop.score}/100</div>
+    </div>`:`
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:12px 14px;font-size:12px;color:var(--text3);">
+      💡 Complete el análisis de grasa en la pestaña <b style="color:var(--text2);">🧪 Grasa</b> para incluirlo en el reporte.
+    </div>`}
+    <button class="btn btn-pdf" onclick="exportRecordPDF(${rec.id})" style="width:100%;justify-content:center;padding:12px;font-size:13px;font-weight:600;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Exportar PDF completo
+    </button>
+  </div>`;
+}
+
+function removeBearing(i){
+  if(!confirm(`¿Eliminar "${bearings[i].nombre}"?`))return;
+  bearings.splice(i,1);populateSelects();renderBearingList();schedulePush();
+}
+
+// ══════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════
+function showToast(msg){
+  const t=document.createElement('div');
+  t.className='success-toast';
+  t.innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>${msg}`;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .4s';setTimeout(()=>t.remove(),400);},2800);
+}
+
+// ══════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════
+function today(){return new Date().toISOString().split('T')[0];}
+function fmtDate(iso){if(!iso)return'—';return new Date(iso+'T00:00:00').toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric'});}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+populateSelects();renderBearingList();renderRecords();
+if(SYNC_ON){pullData();setInterval(pullData,30000);}else{setSyncUI('off');}
+</script>
+</body>
+</html>
